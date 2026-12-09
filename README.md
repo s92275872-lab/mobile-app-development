@@ -1,4 +1,4 @@
-# Beyond
+# 移动应用开发
 
 Beyond 是面向大学生的英文知识探索应用。可以从 Discover 阅读文章，在 Read 回看学习记录和收藏，在 Notes 写日记或使用离线模拟聊天。阅读进度和笔记保存在各自的设备上。项目自带图片、字体和示例内容，运行时无需配置 API 密钥。
 
@@ -7,8 +7,8 @@ Beyond 是面向大学生的英文知识探索应用。可以从 Discover 阅读
 准备一台装有 Git 和 Node.js 24（24.3 或更高的 24.x 版本）的电脑，以及一部装有支持 SDK 58 的 Expo Go 的手机。组员可以直接在电脑终端执行以下命令。
 
 ```sh
-git clone https://github.com/s92275872-lab/beyond-app.git
-cd beyond-app
+git clone https://github.com/s92275872-lab/mobile-app-development.git
+cd mobile-app-development
 npm ci
 npx expo start --go --lan
 ```
