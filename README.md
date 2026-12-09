@@ -4,7 +4,7 @@ Beyond 是面向大学生的英文知识探索应用。可以从 Discover 阅读
 
 ## 在手机上运行
 
-准备一台装有 Git 和 Node.js 24（24.3 或更高的 24.x 版本）的电脑，以及一部装有支持 SDK 58 的 Expo Go 的手机。组员先用自己的 GitHub 账号接受私有仓库邀请，再在电脑终端执行以下命令。
+准备一台装有 Git 和 Node.js 24（24.3 或更高的 24.x 版本）的电脑，以及一部装有支持 SDK 58 的 Expo Go 的手机。组员可以直接在电脑终端执行以下命令。
 
 ```sh
 git clone https://github.com/s92275872-lab/beyond-app.git
