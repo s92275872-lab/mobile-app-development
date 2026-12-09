@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explorer Reading App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <link href="https://api.fontshare.com/v2/css?f[]=gambetta@400,500,600,700&amp;f[]=satoshi@400,500,700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Satoshi', sans-serif;
+      background-color: #FDF8F3;
+      color: #4A3B32;
+    }
+    h1, h2, h3, .serif-text {
+      font-family: 'Gambetta', serif;
+    }
+    .paper-texture {
+      background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+    }
+    .torn-edge {
+      clip-path: polygon(0% 0%, 100% 0%, 100% 98%, 98% 100%, 95% 98%, 92% 100%, 89% 98%, 86% 100%, 83% 98%, 80% 100%, 77% 98%, 74% 100%, 71% 98%, 68% 100%, 65% 98%, 62% 100%, 59% 98%, 56% 100%, 53% 98%, 50% 100%, 47% 98%, 44% 100%, 41% 98%, 38% 100%, 35% 98%, 32% 100%, 29% 98%, 26% 100%, 23% 98%, 20% 100%, 17% 98%, 14% 100%, 11% 98%, 8% 100%, 5% 98%, 2% 100%, 0% 98%);
+    }
+    .torn-edge-top {
+      clip-path: polygon(0% 2%, 2% 0%, 5% 2%, 8% 0%, 11% 2%, 14% 0%, 17% 2%, 20% 0%, 23% 2%, 26% 0%, 29% 2%, 32% 0%, 35% 2%, 38% 0%, 41% 2%, 44% 0%, 47% 2%, 50% 0%, 53% 2%, 56% 0%, 59% 2%, 62% 0%, 65% 2%, 68% 0%, 71% 2%, 74% 0%, 77% 2%, 80% 0%, 83% 2%, 86% 0%, 89% 2%, 92% 0%, 95% 2%, 98% 0%, 100% 2%, 100% 100%, 0% 100%);
+    }
+    .brush-stroke {
+      position: relative;
+    }
+    .brush-stroke::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 0;
+      width: 100%;
+      height: 8px;
+      background-color: #E8C39E;
+      border-radius: 4px;
+      z-index: -1;
+      opacity: 0.7;
+      transform: rotate(-1deg);
+    }
+    .tape {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      width: 60px;
+      height: 25px;
+      background-color: rgba(232, 213, 196, 0.8);
+      transform: rotate(-15deg);
+      box-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div class="w-full min-h-screen flex flex-col bg-[#FDF8F3] paper-texture relative">
+    
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto pt-14 pb-[120px] px-5">
+      
+      <!-- Header Section -->
+      <div class="flex justify-between items-start mb-6">
+        <div>
+          <div class="flex items-center gap-2 text-xs tracking-widest text-[#8C7A6B] uppercase mb-2 font-medium">
+            <span>OCT 24 · FROST'S DESCENT</span>
+            <iconify-icon icon="lucide:leaf" class="text-[#D4A373]"></iconify-icon>
+          </div>
+          <h1 class="text-4xl font-medium text-[#3A2E28] italic brush-stroke inline-block">
+            Hello, Explorer
+          </h1>
+        </div>
+        <div class="w-14 h-14 rounded-full border-2 border-[#E8D5C4] p-1 bg-white shadow-sm">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&amp;fit=crop&amp;w=100&amp;q=80" alt="Profile" class="w-full h-full rounded-full object-cover">
+        </div>
+      </div>
+
+      <!-- Daily Reflection Card -->
+      <div class="relative mb-6">
+        <div class="tape"></div>
+        <div class="bg-[#F8F1E9] rounded-lg p-6 shadow-[0_4px_15px_rgba(140,122,107,0.1)] border border-[#E8D5C4] torn-edge torn-edge-top">
+          <div class="flex justify-between items-center mb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl text-[#D4A373] font-serif leading-none">"</span>
+              <span class="text-xs tracking-widest text-[#8C7A6B] uppercase font-medium">DAILY REFLECTION</span>
+            </div>
+            <button class="text-[#8C7A6B]">
+              <iconify-icon icon="lucide:bookmark" class="text-xl"></iconify-icon>
+            </button>
+          </div>
+          
+          <p class="serif-text text-lg leading-relaxed text-[#3A2E28] mb-4">
+            We rarely confide in those who are better than us. Rather, we open our hearts to those who resemble us and share our weaknesses.
+          </p>
+          
+          <div class="flex items-center gap-2 text-[#5C4D42] italic serif-text">
+            <span class="w-6 h-[1px] bg-[#8C7A6B]"></span>
+            <span>Albert Camus, The Stranger</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sparks of Insight Section -->
+      <div class="mb-3 flex justify-between items-end">
+        <h2 class="text-3xl font-medium text-[#3A2E28]">Sparks of Insight</h2>
+        <button class="flex items-center gap-1 text-sm text-[#5C4D42]">
+          View all <iconify-icon icon="lucide:chevron-right"></iconify-icon>
+        </button>
+      </div>
+
+      <!-- Dynamic Bento Grid Layout -->
+      <div class="grid grid-cols-2 gap-4">
+        
+        <!-- Large Card 1 (Left, 2 rows) -->
+        <div class="col-span-1 row-span-2 bg-[#F8F1E9] rounded-2xl overflow-hidden border border-[#E8D5C4] flex flex-col">
+          <div class="relative h-48">
+            <img src="https://images.unsplash.com/photo-1580136608260-4eb11f4b24fe?auto=format&amp;fit=crop&amp;w=400&amp;q=80" alt="Impressionism" class="w-full h-full object-cover">
+            <div class="absolute top-3 left-3 bg-[#FDF8F3]/90 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] tracking-wider font-medium text-[#5C4D42]">
+              ART
+            </div>
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <h3 class="serif-text text-xl font-medium text-[#3A2E28] mb-2 leading-tight">
+              Birth of<br>Impressionism
+            </h3>
+            <p class="text-xs text-[#5C4D42] mb-4 flex-1">
+              How Monet captured shifting light during the Industrial Revolution.
+            </p>
+            <div class="flex justify-between items-center mt-auto">
+              <div class="flex items-center gap-1 text-xs text-[#8C7A6B]">
+                <iconify-icon icon="lucide:clock"></iconify-icon>
+                <span>5 min read</span>
+              </div>
+              <button class="bg-[#E8D5C4] text-[#5C4D42] px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1">
+                Explore <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Small Card 1 (Top Right) -->
+        <div class="col-span-1 bg-[#F8F1E9] rounded-2xl overflow-hidden border border-[#E8D5C4] flex flex-col">
+          <div class="relative h-24">
+            <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&amp;fit=crop&amp;w=400&amp;q=80" alt="Philosophy" class="w-full h-full object-cover">
+            <div class="absolute top-3 left-3 bg-[#FDF8F3]/90 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] tracking-wider font-medium text-[#5C4D42]">
+              PHILOSOPHY
+            </div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col">
+            <h3 class="serif-text text-base font-medium text-[#3A2E28] mb-1">
+              Existentialism
+            </h3>
+            <div class="flex justify-between items-center mt-auto">
+              <div class="flex items-center gap-1 text-[10px] text-[#8C7A6B]">
+                <iconify-icon icon="lucide:clock"></iconify-icon>
+                <span>8 min read</span>
+              </div>
+              <button class="w-6 h-6 rounded-full bg-[#E8D5C4] flex items-center justify-center text-[#5C4D42]">
+                <iconify-icon icon="lucide:arrow-up-right" class="text-xs"></iconify-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Small Card 2 (Bottom Right) -->
+        <div class="col-span-1 bg-[#F8F1E9] rounded-2xl overflow-hidden border border-[#E8D5C4] flex flex-col">
+          <div class="relative h-24">
+            <img src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&amp;fit=crop&amp;w=400&amp;q=80" alt="Coffee" class="w-full h-full object-cover">
+            <div class="absolute top-3 left-3 bg-[#FDF8F3]/90 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] tracking-wider font-medium text-[#5C4D42]">
+              HISTORY
+            </div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col">
+            <h3 class="serif-text text-base font-medium text-[#3A2E28] mb-1">
+              A Coffee's Journey
+            </h3>
+            <div class="flex justify-between items-center mt-auto">
+              <div class="flex items-center gap-1 text-[10px] text-[#8C7A6B]">
+                <iconify-icon icon="lucide:clock"></iconify-icon>
+                <span>4 min read</span>
+              </div>
+              <button class="w-6 h-6 rounded-full bg-[#E8D5C4] flex items-center justify-center text-[#5C4D42]">
+                <iconify-icon icon="lucide:arrow-up-right" class="text-xs"></iconify-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medium Card (Full Width) -->
+        <div class="col-span-2 bg-[#F8F1E9] rounded-2xl overflow-hidden border border-[#E8D5C4] flex flex-row h-32">
+          <div class="w-2/5 relative">
+            <img src="https://images.unsplash.com/photo-1518655048521-f130df041f66?auto=format&amp;fit=crop&amp;w=400&amp;q=80" alt="Literature" class="w-full h-full object-cover">
+            <div class="absolute top-2 left-2 bg-[#FDF8F3]/90 backdrop-blur-sm px-2 py-0.5 rounded-full text-[9px] tracking-wider font-medium text-[#5C4D42]">
+              LITERATURE
+            </div>
+          </div>
+          <div class="p-4 w-3/5 flex flex-col justify-center">
+            <h3 class="serif-text text-lg font-medium text-[#3A2E28] mb-1">
+              The Lost Generation
+            </h3>
+            <p class="text-[11px] text-[#5C4D42] mb-2 line-clamp-2">
+              Writers who found their voice in post-war Paris cafes.
+            </p>
+            <div class="flex items-center gap-1 text-[10px] text-[#8C7A6B]">
+              <iconify-icon icon="lucide:clock"></iconify-icon>
+              <span>6 min read</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Small Card 3 (Left) -->
+        <div class="col-span-1 bg-[#F8F1E9] rounded-2xl overflow-hidden border border-[#E8D5C4] flex flex-col">
+          <div class="relative h-24">
+            <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&amp;fit=crop&amp;w=400&amp;q=80" alt="Music" class="w-full h-full object-cover">
+            <div class="absolute top-3 left-3 bg-[#FDF8F3]/90 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] tracking-wider font-medium text-[#5C4D42]">
+              MUSIC
+            </div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col">
+            <h3 class="serif-text text-base font-medium text-[#3A2E28] mb-1">
+              Jazz Origins
+            </h3>
+            <div class="flex justify-between items-center mt-auto">
+              <div class="flex items-center gap-1 text-[10px] text-[#8C7A6B]">
+                <iconify-icon icon="lucide:clock"></iconify-icon>
+                <span>7 min read</span>
+              </div>
+              <button class="w-6 h-6 rounded-full bg-[#E8D5C4] flex items-center justify-center text-[#5C4D42]">
+                <iconify-icon icon="lucide:arrow-up-right" class="text-xs"></iconify-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Large Card 2 (Right, 2 rows) -->
+        <div class="col-span-1 row-span-2 bg-[#F8F1E9] rounded-2xl overflow-hidden border border-[#E8D5C4] flex flex-col">
+          <div class="relative h-48">
+            <img src="https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&amp;fit=crop&amp;w=400&amp;q=80" alt="Nature" class="w-full h-full object-cover">
+            <div class="absolute top-3 left-3 bg-[#FDF8F3]/90 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] tracking-wider font-medium text-[#5C4D42]">
+              NATURE
+            </div>
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <h3 class="serif-text text-xl font-medium text-[#3A2E28] mb-2 leading-tight">
+              Forest<br>Bathing
+            </h3>
+            <p class="text-xs text-[#5C4D42] mb-4 flex-1">
+              The Japanese practice of Shinrin-yoku for mental clarity.
+            </p>
+            <div class="flex justify-between items-center mt-auto">
+              <div class="flex items-center gap-1 text-xs text-[#8C7A6B]">
+                <iconify-icon icon="lucide:clock"></iconify-icon>
+                <span>4 min read</span>
+              </div>
+              <button class="bg-[#E8D5C4] text-[#5C4D42] px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1">
+                Explore <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Small Card 4 (Left, bottom) -->
+        <div class="col-span-1 bg-[#F8F1E9] rounded-2xl overflow-hidden border border-[#E8D5C4] flex flex-col">
+          <div class="relative h-24">
+            <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&amp;fit=crop&amp;w=400&amp;q=80" alt="Science" class="w-full h-full object-cover">
+            <div class="absolute top-3 left-3 bg-[#FDF8F3]/90 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] tracking-wider font-medium text-[#5C4D42]">
+              SCIENCE
+            </div>
+          </div>
+          <div class="p-3 flex-1 flex flex-col">
+            <h3 class="serif-text text-base font-medium text-[#3A2E28] mb-1">
+              Stardust
+            </h3>
+            <div class="flex justify-between items-center mt-auto">
+              <div class="flex items-center gap-1 text-[10px] text-[#8C7A6B]">
+                <iconify-icon icon="lucide:clock"></iconify-icon>
+                <span>3 min read</span>
+              </div>
+              <button class="w-6 h-6 rounded-full bg-[#E8D5C4] flex items-center justify-center text-[#5C4D42]">
+                <iconify-icon icon="lucide:arrow-up-right" class="text-xs"></iconify-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 w-full bg-[#FDF8F3]/95 backdrop-blur-md border-t border-[#E8D5C4] pb-[34px] pt-3 px-6 z-40">
+      <div class="flex justify-between items-center">
+        <button class="flex flex-col items-center gap-1">
+          <div class="w-12 h-8 bg-[#E8D5C4] rounded-full flex items-center justify-center">
+            <iconify-icon icon="lucide:compass" class="text-xl text-[#5C4D42]"></iconify-icon>
+          </div>
+          <span class="text-[10px] font-medium text-[#5C4D42]">Discover</span>
+        </button>
+        
+        <button class="flex flex-col items-center gap-1">
+          <div class="w-12 h-8 flex items-center justify-center">
+            <iconify-icon icon="lucide:book-open" class="text-xl text-[#8C7A6B]"></iconify-icon>
+          </div>
+          <span class="text-[10px] text-[#8C7A6B]">Read</span>
+        </button>
+        
+        <button class="flex flex-col items-center gap-1">
+          <div class="w-12 h-8 flex items-center justify-center">
+            <iconify-icon icon="lucide:pen-square" class="text-xl text-[#8C7A6B]"></iconify-icon>
+          </div>
+          <span class="text-[10px] text-[#8C7A6B]">Notes</span>
+        </button>
+        
+        <button class="flex flex-col items-center gap-1">
+          <div class="w-12 h-8 flex items-center justify-center">
+            <iconify-icon icon="lucide:user" class="text-xl text-[#8C7A6B]"></iconify-icon>
+          </div>
+          <span class="text-[10px] text-[#8C7A6B]">Profile</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+</body>
+</html>
