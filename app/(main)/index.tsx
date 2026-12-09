@@ -1,11 +1,182 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { router } from "expo-router";
-import { Image, ScrollView, useWindowDimensions, View } from "react-native";
+import { Image, Pressable, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { portrait, quote, quoteAuthor, stories } from "../../data/explorations";
 import { useLibrary, toggleBookmark } from "../../state/library";
-import { Field, Picture, Tap, Txt, theme, u } from "../../features/discover/ui";
+import Svg, {
+  Circle,
+  Defs,
+  Ellipse,
+  LinearGradient,
+  Path,
+  Rect,
+  Stop,
+} from "react-native-svg";
+import { Picture, Tap, Txt, theme, u } from "../../features/discover/ui";
 import StoryCard from "../../features/discover/StoryCard";
+function DiscoverBackground() {
+  // Scale the entire Figma artboard horizontally so both gradient layers reach the edge.
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        height: 465,
+        overflow: "hidden",
+      }}
+    >
+      <Svg
+        width="100%"
+        height={465}
+        viewBox="0 0 375 465"
+        preserveAspectRatio="none"
+        accessible={false}
+      >
+        <Defs>
+          <LinearGradient id="discoverBase" x1="0%" y1="0%" x2="0%" y2="100%">
+            <Stop offset="0" stopColor="#F2EAFF" />
+            <Stop offset="1" stopColor={theme.bg} />
+          </LinearGradient>
+          <LinearGradient id="discoverWash" x1="0%" y1="0%" x2="0%" y2="100%">
+            <Stop offset="0" stopColor="#DDC4FF" stopOpacity={0.9} />
+            <Stop offset="1" stopColor="#EAE3F5" stopOpacity={0} />
+          </LinearGradient>
+          <LinearGradient
+            id="discoverGlow"
+            gradientUnits="userSpaceOnUse"
+            x1={298.147}
+            y1={99.945}
+            x2={361.207}
+            y2={-72.4205}
+          >
+            <Stop offset="0" stopColor="white" stopOpacity={0.09} />
+            <Stop offset="1" stopColor="white" stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={375} height={465} fill="url(#discoverBase)" />
+        <Rect width={375} height={220} fill="url(#discoverWash)" />
+        <Ellipse
+          cx={310.5}
+          cy={-10}
+          rx={164.5}
+          ry={98}
+          fill="url(#discoverGlow)"
+        />
+      </Svg>
+    </View>
+  );
+}
+
+function HomeSearch() {
+  const [query, setQuery] = useState("");
+  const [focused, setFocused] = useState(false);
+  const input = useRef<React.ComponentRef<typeof TextInput>>(null);
+  function submit() {
+    const q = query.trim();
+    if (q) router.push({ pathname: "/collection", params: { q } });
+    else input.current?.focus();
+  }
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        marginBottom: 18,
+        borderRadius: 14,
+        backgroundColor: focused ? "#FAF8FC" : "rgba(250,248,252,0.80)",
+        borderWidth: 1,
+        borderColor: focused ? "#AD99CC" : "rgba(117,86,181,0.13)",
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Search"
+        onPress={submit}
+        style={{
+          width: 44,
+          minHeight: 44,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Svg width={21} height={21} viewBox="0 0 24 24" accessible={false}>
+          <Circle
+            cx={10.4}
+            cy={10.4}
+            r={6.9}
+            fill="none"
+            stroke={focused ? theme.accent : theme.muted}
+            strokeWidth={1.9}
+          />
+          <Path
+            d="m15.5 15.5 5 5"
+            fill="none"
+            stroke={focused ? theme.accent : theme.muted}
+            strokeWidth={1.9}
+            strokeLinecap="round"
+          />
+        </Svg>
+      </Pressable>
+      <TextInput
+        ref={input}
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Search articles and topics"
+        accessibilityLabel="Search articles and topics"
+        placeholderTextColor={theme.muted}
+        selectionColor={theme.accent}
+        autoCapitalize="none"
+        returnKeyType="search"
+        clearButtonMode="never"
+        underlineColorAndroid="transparent"
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        onSubmitEditing={submit}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          minHeight: 44,
+          paddingVertical: 8,
+          paddingLeft: 0,
+          paddingRight: 8,
+          fontFamily: "Inter",
+          fontSize: 16,
+          color: theme.ink,
+        }}
+      />
+      {query.length > 0 && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+          onPress={() => {
+            setQuery("");
+            input.current?.focus();
+          }}
+          style={{
+            width: 44,
+            minHeight: 44,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Svg width={18} height={18} viewBox="0 0 18 18" accessible={false}>
+            <Circle cx={9} cy={9} r={8} fill={theme.muted} />
+            <Path
+              d="m6.5 6.5 5 5m0-5-5 5"
+              stroke="white"
+              strokeWidth={1.6}
+              strokeLinecap="round"
+            />
+          </Svg>
+        </Pressable>
+      )}
+    </View>
+  );
+}
 function Reflection() {
   const { library, update } = useLibrary(),
     saved = library.bookmarks.some((x) => x.id === "reflection");
@@ -80,12 +251,11 @@ function Pair({ first, second }: { first: number; second: number }) {
   );
 }
 export default function Discover() {
-  const [query, setQuery] = useState("");
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   return (
     <View style={u.screen}>
       <ScrollView
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingTop: Math.max(44, insets.top) + 13,
@@ -93,34 +263,7 @@ export default function Discover() {
           paddingBottom: 16,
         }}
       >
-        <View
-          pointerEvents="none"
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            overflow: "hidden",
-          }}
-        >
-          <View style={{ position: "absolute", top: 0, left: 0 }}>
-            <Picture
-              asset={require("../../assets/discover/img11351.svg")}
-              w={Math.min(width, 560)}
-              h={465}
-            />
-          </View>
-          <View style={{ height: 220, overflow: "hidden" }}>
-            <View style={{ top: -108 }}>
-              <Picture
-                asset={require("../../assets/discover/img42981.svg")}
-                w={475}
-                h={328}
-              />
-            </View>
-          </View>
-          <View style={{ height: 245 }} />
-        </View>
+        <DiscoverBackground />
         <View style={[u.between, { marginBottom: 25 }]}>
           <View style={{ gap: 5 }}>
             <Txt size={11} medium tone={theme.muted}>
@@ -137,35 +280,7 @@ export default function Discover() {
             />
           </Tap>
         </View>
-        <View style={{ marginBottom: 16 }}>
-          <Field
-            placeholder="Search articles and topics"
-            accessibilityLabel="Search articles and topics"
-            value={query}
-            onChangeText={setQuery}
-            returnKeyType="search"
-            clearButtonMode="while-editing"
-            onSubmitEditing={() =>
-              router.push({
-                pathname: "/collection",
-                params: { q: query.trim() },
-              })
-            }
-          />
-          {!!query.trim() && (
-            <Tap
-              style={{ padding: 12 }}
-              onPress={() =>
-                router.push({
-                  pathname: "/collection",
-                  params: { q: query.trim() },
-                })
-              }
-            >
-              <Txt tone={theme.accent}>Search for “{query.trim()}” ›</Txt>
-            </Tap>
-          )}
-        </View>
+        <HomeSearch />
         <Reflection />
         <View style={[u.between, { marginTop: 18, marginBottom: 7 }]}>
           <View style={[u.row, { gap: 6 }]}>
