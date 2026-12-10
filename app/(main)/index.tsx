@@ -34,7 +34,7 @@ function DiscoverBackground() {
         height={465}
         viewBox="0 0 375 465"
         preserveAspectRatio="none"
-        accessible={false}
+        aria-hidden={true}
       >
         <Defs>
           <LinearGradient id="discoverBase" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -87,9 +87,10 @@ function HomeSearch() {
         alignItems: "center",
         marginBottom: 18,
         borderRadius: 14,
-        backgroundColor: focused ? "#FAF8FC" : "rgba(250,248,252,0.80)",
+        backgroundColor: focused ? "#FFFFFF" : "rgba(250,248,252,0.80)",
         borderWidth: 1,
-        borderColor: focused ? "#AD99CC" : "rgba(117,86,181,0.13)",
+        borderColor: focused ? "#D5D5DC" : "rgba(117,86,181,0.13)",
+        boxShadow: focused ? "0 0 0 3px rgba(255,255,255,0.75)" : "none",
       }}
     >
       <Pressable
@@ -103,7 +104,7 @@ function HomeSearch() {
           justifyContent: "center",
         }}
       >
-        <Svg width={21} height={21} viewBox="0 0 24 24" accessible={false}>
+        <Svg width={21} height={21} viewBox="0 0 24 24" aria-hidden={true}>
           <Circle
             cx={10.4}
             cy={10.4}
@@ -125,7 +126,7 @@ function HomeSearch() {
         ref={input}
         value={query}
         onChangeText={setQuery}
-        placeholder="Search articles and topics"
+        placeholder={focused ? "Search articles and topics" : ""}
         accessibilityLabel="Search articles and topics"
         placeholderTextColor={theme.muted}
         selectionColor={theme.accent}
@@ -146,6 +147,8 @@ function HomeSearch() {
           fontFamily: "Inter",
           fontSize: 16,
           color: theme.ink,
+          outlineWidth: 0,
+          outlineStyle: "solid",
         }}
       />
       {query.length > 0 && (
@@ -163,7 +166,7 @@ function HomeSearch() {
             justifyContent: "center",
           }}
         >
-          <Svg width={18} height={18} viewBox="0 0 18 18" accessible={false}>
+          <Svg width={18} height={18} viewBox="0 0 18 18" aria-hidden={true}>
             <Circle cx={9} cy={9} r={8} fill={theme.muted} />
             <Path
               d="m6.5 6.5 5 5m0-5-5 5"
@@ -243,7 +246,7 @@ function Pair({ first, second }: { first: number; second: number }) {
   return (
     <View style={{ flexDirection: "row", gap: 12 }}>
       {[first, second].map((i) => (
-        <View key={i} style={{ flex: 1 }}>
+        <View key={i} style={{ flex: 1, minWidth: 0 }}>
           <StoryCard item={stories[i]} />
         </View>
       ))}
@@ -252,6 +255,12 @@ function Pair({ first, second }: { first: number; second: number }) {
 }
 export default function Discover() {
   const insets = useSafeAreaInsets();
+  const { library } = useLibrary();
+  const today = new Date().toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    weekday: "long",
+  }).toUpperCase();
   return (
     <View style={u.screen}>
       <ScrollView
@@ -265,12 +274,12 @@ export default function Discover() {
       >
         <DiscoverBackground />
         <View style={[u.between, { marginBottom: 25 }]}>
-          <View style={{ gap: 5 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
             <Txt size={11} medium tone={theme.muted}>
-              OCT 24 · FROST'S DESCENT
+              {today}
             </Txt>
             <Txt serif size={31} line={36} accessibilityRole="header">
-              Hello, Explorer
+              Hello, {library.displayName}
             </Txt>
           </View>
           <Tap label="Profile" onPress={() => router.navigate("/profile")}>
@@ -282,7 +291,7 @@ export default function Discover() {
         </View>
         <HomeSearch />
         <Reflection />
-        <View style={[u.between, { marginTop: 18, marginBottom: 7 }]}>
+        <View style={{ marginTop: 22, marginBottom: 12 }}>
           <View style={[u.row, { gap: 6 }]}>
             <Picture
               asset={require("../../assets/discover/spark.svg")}
@@ -293,12 +302,27 @@ export default function Discover() {
               Sparks of Insight
             </Txt>
           </View>
-          <Tap onPress={() => router.push("/collection")}>
-            <Txt size={13} medium tone={theme.accent}>
-              View all ›
-            </Txt>
-          </Tap>
         </View>
+        <Tap
+          onPress={() => router.push("/collection")}
+          label="View all articles"
+          style={[
+            u.card,
+            u.between,
+            {
+              alignSelf: "flex-start",
+              minHeight: 44,
+              paddingHorizontal: 16,
+              paddingVertical: 9,
+              marginBottom: 16,
+              gap: 16,
+              backgroundColor: "rgba(255,255,255,.2)",
+            },
+          ]}
+        >
+          <Txt size={15} medium tone="#8C70AF">View all articles</Txt>
+          <Txt size={20} tone="#9B82B9">→</Txt>
+        </Tap>
         <StoryCard item={stories[0]} mode="hero" />
         <View style={{ gap: 14, marginTop: 22 }}>
           <Pair first={1} second={2} />

@@ -1,12 +1,10 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View, Image } from "react-native";
-import { domains, domainName } from "../data/catalog";
+import { domains, type Domain } from "../data/catalog";
 import { stories } from "../data/explorations";
-import { useLibrary } from "../state/library";
+import { toggle, useLibrary } from "../state/library";
 import {
-  Button,
-  Choices,
   Empty,
   Field,
   Page,
@@ -20,12 +18,12 @@ import { openStory } from "../features/discover/StoryCard";
 export default function Collection() {
   const params = useLocalSearchParams<{ q?: string }>();
   const [q, setQ] = useState(params.q ?? ""),
-    [domain, setDomain] = useState("All");
+    [selectedDomains, setSelectedDomains] = useState<Domain[]>([]);
   const { library } = useLibrary();
   const items = stories
     .filter(
       (s) =>
-        (domain === "All" || domainName(s.domain) === domain) &&
+        (!selectedDomains.length || selectedDomains.includes(s.domain)) &&
         (s.title + s.heading + s.tag + s.excerpt)
           .toLowerCase()
           .includes(q.trim().toLowerCase()),
@@ -36,22 +34,61 @@ export default function Collection() {
         Number(library.interests.includes(a.domain)),
     );
   return (
-    <Page title="Sparks of Insight">
+    <Page title="Sparks of Insight" stableScrollbar>
       <Field
         value={q}
         onChangeText={setQ}
         placeholder="Search articles and topics"
       />
-      <Choices
-        items={["All", ...domains.map((d) => d.name)]}
-        active={domain}
-        onChange={setDomain}
-      />
-      {!library.interests.length && (
-        <Button secondary onPress={() => router.push("/interests")}>
-          Choose my interests
-        </Button>
-      )}
+      <Txt size={12} tone={theme.muted}>Filter by topic · select one or more</Txt>
+      <View style={{ gap: 8 }}>
+        <Tap
+          selected={!selectedDomains.length}
+          onPress={() => setSelectedDomains([])}
+          style={{
+            alignSelf: "flex-start",
+            minWidth: 64,
+            minHeight: 40,
+            paddingHorizontal: 16,
+            paddingVertical: 10,
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 20,
+            backgroundColor: selectedDomains.length ? "white" : theme.accent,
+          }}
+        >
+          <Txt size={13} tone={selectedDomains.length ? theme.deep : "white"}>All</Txt>
+        </Tap>
+        {Array.from({ length: Math.ceil(domains.length / 2) }, (_, row) => (
+          <View key={row} style={{ flexDirection: "row", gap: 8 }}>
+            {domains.slice(row * 2, row * 2 + 2).map((domain) => {
+              const selected = selectedDomains.includes(domain.id);
+              return (
+                <Tap
+                  key={domain.id}
+                  selected={selected}
+                  onPress={() => setSelectedDomains((old) => toggle(old, domain.id))}
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    minHeight: 58,
+                    paddingHorizontal: 10,
+                    paddingVertical: 10,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: 16,
+                    backgroundColor: selected ? theme.accent : "white",
+                  }}
+                >
+                  <Txt size={13} style={{ textAlign: "center" }} tone={selected ? "white" : theme.deep}>
+                    {domain.name}
+                  </Txt>
+                </Tap>
+              );
+            })}
+          </View>
+        ))}
+      </View>
       {items.map((s) => (
         <Tap
           key={s.id}

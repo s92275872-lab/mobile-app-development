@@ -120,9 +120,9 @@ export const stories: Story[] = [
   },
   {
     id: "forest",
-    title: "Stardust",
+    title: "Forest Bathing",
     heading: "Practicing attention in the forest",
-    tag: "SCIENCE",
+    tag: "NATURE",
     domain: "psychology",
     minutes: 3,
     image: require("../assets/discover/forest.png"),

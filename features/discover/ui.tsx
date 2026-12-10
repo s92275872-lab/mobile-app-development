@@ -220,11 +220,13 @@ export function Page({
   subtitle,
   tab = false,
   right,
+  stableScrollbar = false,
 }: PropsWithChildren<{
   title: string;
   subtitle?: string;
   tab?: boolean;
   right?: ReactNode;
+  stableScrollbar?: boolean;
 }>) {
   const { top, bottom } = useSafeAreaInsets();
   return (
@@ -239,6 +241,9 @@ export function Page({
         style={{ flex: 1 }}
       >
         <ScrollView
+          style={Platform.OS === "web" && stableScrollbar
+            ? ({ scrollbarGutter: "stable" } as ViewStyle & { scrollbarGutter: string })
+            : undefined}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: 16, paddingBottom: 32, gap: 16 }}
         >
@@ -272,7 +277,7 @@ export function Choices({
   onChange,
 }: {
   items: string[];
-  active: string;
+  active: string | string[];
   onChange: (name: string) => void;
 }) {
   return (
@@ -280,16 +285,17 @@ export function Choices({
       {items.map((v) => (
         <Tap
           key={v}
-          selected={v === active}
+          selected={Array.isArray(active) ? active.includes(v) : v === active}
           onPress={() => onChange(v)}
           style={{
             borderRadius: 20,
-            backgroundColor: v === active ? theme.accent : "white",
+            backgroundColor: (Array.isArray(active) ? active.includes(v) : v === active)
+              ? theme.accent : "white",
             paddingVertical: 8,
             paddingHorizontal: 13,
           }}
         >
-          <Txt size={13} tone={v === active ? "white" : theme.deep}>
+          <Txt size={13} tone={(Array.isArray(active) ? active.includes(v) : v === active) ? "white" : theme.deep}>
             {v}
           </Txt>
         </Tap>

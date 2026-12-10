@@ -9,8 +9,7 @@ export default function Profile() {
   const links = [
     ["My Favorites", "/saved"],
     ["Learning History", "/history"],
-    ["My interests", "/interests"],
-    ["Reading preferences", "/preferences"],
+    ["Preferences", "/preferences"],
   ] as const;
   return (
     <Page tab title="Profile" subtitle="Your library">
@@ -54,17 +53,24 @@ export default function Profile() {
       <Txt serif size={22}>
         Interests
       </Txt>
-      <Tap onPress={() => router.push("/interests")} style={[u.card, u.pad]}>
+      <Tap
+        onPress={() => router.push("/interests")}
+        style={[u.card, u.between, { padding: 16 }]}
+      >
         {library.interests.length ? (
-          <View style={[u.row, { flexWrap: "wrap" }]}>
+          <View style={[u.row, { flex: 1, flexWrap: "wrap" }]}>
             {library.interests.map((id) => (
               <Tag key={id}>{domainName(id)}</Tag>
             ))}
           </View>
         ) : (
-          <Txt>Choose your interests ›</Txt>
+          <Txt style={{ flex: 1 }}>Choose your interests</Txt>
         )}
+        <Txt tone={theme.accent}>›</Txt>
       </Tap>
+      <Txt serif size={22}>
+        Library &amp; settings
+      </Txt>
       {links.map(([label, path]) => (
         <Tap
           key={path}

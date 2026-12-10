@@ -1,7 +1,9 @@
 import { router } from "expo-router";
 import { Image, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { type Story } from "../../data/explorations";
 import { Picture, Tag, Tap, Txt, theme, u } from "./ui";
+const cardRadius = 10;
 export function openStory(id: string) {
   router.push({ pathname: "/article/[id]", params: { id } });
 }
@@ -29,15 +31,15 @@ export default function StoryCard({
   const hero = mode === "hero",
     wide = mode === "wide",
     forest = item.id === "forest";
-  const short = item.id !== "music" && item.id !== "stars";
   return (
     <Tap
       label={item.title + " · " + item.heading}
       onPress={() => openStory(item.id)}
       style={[
         u.card,
+        { borderRadius: cardRadius },
         wide && { flexDirection: "row", minHeight: forest ? 114 : 138 },
-        !wide && { flexGrow: 1, minHeight: hero ? 363 : short ? 184 : 200 },
+        !wide && { flexGrow: 1, minHeight: hero ? 363 : 200 },
       ]}
     >
       <View
@@ -46,10 +48,10 @@ export default function StoryCard({
             ? { width: forest ? "35%" : "38.5%", alignSelf: "stretch" }
             : {
                 width: "100%",
-                aspectRatio: hero ? 343 / 218 : short ? 164 / 102 : 164 / 112,
+                aspectRatio: hero ? 343 / 218 : 164 / 112,
                 overflow: "hidden",
-                borderTopLeftRadius: hero ? 17 : 15,
-                borderTopRightRadius: hero ? 17 : 15,
+                borderTopLeftRadius: cardRadius,
+                borderTopRightRadius: cardRadius,
               }
         }
       >
@@ -65,12 +67,17 @@ export default function StoryCard({
           paddingHorizontal: hero ? 15 : 12,
           paddingTop: hero ? 8 : 7,
           paddingBottom: hero ? 16 : 12,
-          justifyContent: "center",
+          justifyContent: mode === "small" ? "flex-start" : "center",
           gap: 5,
         }}
       >
         <Tag large={hero}>{item.tag}</Tag>
-        <Txt serif medium size={hero ? 21 : 17}>
+        <Txt
+          serif
+          medium
+          size={hero ? 21 : 17}
+          style={mode === "small" ? { minHeight: 46 } : undefined}
+        >
           {item.title}
         </Txt>
         {(wide || hero) && (
@@ -78,34 +85,43 @@ export default function StoryCard({
             {item.excerpt}
           </Txt>
         )}
-        <View style={u.between}>
+        <View
+          style={[
+            u.between,
+            { flexWrap: "wrap", gap: 8, paddingTop: 3 },
+            mode === "small" && {
+              marginTop: "auto",
+              flexDirection: "column",
+              alignItems: "stretch",
+            },
+          ]}
+        >
           <Time item={item} hero={hero} />
-          {hero && (
-            <View
-              style={[
-                u.row,
-                {
-                  backgroundColor: theme.accent,
-                  borderRadius: 20,
-                  width: 86,
-                  justifyContent: "center",
-                  paddingVertical: 6,
-                  gap: 3,
-                },
-              ]}
-            >
-              <Txt size={12} medium tone="white" style={{ letterSpacing: 0.4 }}>
-                Explore
-              </Txt>
-              <View style={{ transform: [{ rotate: "-90deg" }] }}>
-                <Picture
-                  asset={require("../../assets/discover/imgFrame2147225230.svg")}
-                  w={7}
-                  h={12}
-                />
-              </View>
-            </View>
-          )}
+          <LinearGradient
+            colors={["#F5F0FA", "#E5DAF0"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[
+              u.row,
+              {
+                borderRadius: 20,
+                borderWidth: 1,
+                borderColor: "rgba(255,255,255,.85)",
+                width: 92,
+                minHeight: 32,
+                alignSelf: "flex-end",
+                marginLeft: "auto",
+                justifyContent: "center",
+                paddingVertical: 6,
+                gap: 7,
+              },
+            ]}
+          >
+            <Txt size={12} medium tone="#7B5BA6" style={{ letterSpacing: 0.4 }}>
+              Explore
+            </Txt>
+            <Txt size={16} tone="#8C70AF">↗</Txt>
+          </LinearGradient>
         </View>
       </View>
     </Tap>

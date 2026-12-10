@@ -48,7 +48,7 @@ export default function LessonPage() {
     else router.dismissTo({ pathname: "/course/[id]", params: { id } });
   }
   return (
-    <Page title={l.title} subtitle={course.title}>
+    <Page key={`${id}:${n}`} title={l.title} subtitle={course.title}>
       <Tag>
         Lesson {n + 1} / {lessons.length}
       </Tag>

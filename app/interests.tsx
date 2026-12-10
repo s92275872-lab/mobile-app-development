@@ -40,7 +40,6 @@ export default function Interests() {
         </Tap>
       ))}
       <Button
-        disabled={!selected.length}
         onPress={() => {
           update((old) => ({ ...old, interests: selected }));
           back();
