@@ -18,6 +18,7 @@ import { storyById, courseById } from "../../data/explorations";
 import { getArticle } from "../../data/catalog";
 import { openStory } from "../../features/discover/StoryCard";
 import { courseLink } from "../../features/learning/CourseCard";
+import { CompanionAvatar } from "../../features/notes/PurpleCompanion";
 export default function ThoughtPage() {
   const { id } = useLocalSearchParams<{ id: string }>(),
     { library, update } = useLibrary(),
@@ -143,9 +144,12 @@ export default function ThoughtPage() {
                 },
               ]}
             >
+              <View style={u.row}>
+              {r.role === "companion" && <CompanionAvatar />}
               <Txt medium size={11} tone={theme.deep}>
                 {r.role === "companion" ? "AI reflection" : "You"}
               </Txt>
+              </View>
               <Txt>{r.text}</Txt>
             </View>
           ))}

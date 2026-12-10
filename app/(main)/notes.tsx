@@ -15,6 +15,7 @@ import {
 import { useLibrary } from "../../state/library";
 import { sourceTitle, echo } from "../../features/notes/companion";
 import { useRef } from "react";
+import PurpleCompanion, { CompanionAvatar } from "../../features/notes/PurpleCompanion";
 export default function Notes() {
   const [tab, setTab] = useState("Journal"),
     [query, setQuery] = useState(""),
@@ -108,13 +109,15 @@ export default function Notes() {
           <Txt size={12} tone={theme.muted}>
             Offline preview · Simulated AI replies
           </Txt>
+          <View style={{ flex: 1, minHeight: 0 }}>
           <ScrollView
             ref={thread}
+            style={{ flex: 1 }}
             keyboardShouldPersistTaps="handled"
             onContentSizeChange={() =>
               thread.current?.scrollToEnd({ animated: false })
             }
-            contentContainerStyle={{ gap: 12, paddingBottom: 10 }}
+            contentContainerStyle={{ gap: 16, paddingBottom: 166 }}
           >
             {!library.chat.length && (
               <Empty>What would you like to explore today?</Empty>
@@ -123,22 +126,27 @@ export default function Notes() {
               <View
                 key={i}
                 style={[
-                  u.card,
-                  u.pad,
                   {
                     alignSelf: m.role === "reader" ? "flex-end" : "flex-start",
-                    maxWidth: "88%",
-                    backgroundColor: m.role === "reader" ? theme.chip : "white",
+                    maxWidth: m.role === "reader" ? "88%" : "100%",
+                    flexDirection: "row",
+                    alignItems: "flex-start",
+                    gap: 8,
                   },
                 ]}
               >
+                {m.role === "companion" && <CompanionAvatar />}
+                <View style={[u.card, u.pad, { flexShrink: 1, backgroundColor: m.role === "reader" ? theme.chip : "white" }]}>
                 <Txt medium size={11} tone={theme.deep}>
                   {m.role === "reader" ? "You" : "Beyond AI"}
                 </Txt>
                 <Txt>{m.text}</Txt>
+                </View>
               </View>
             ))}
           </ScrollView>
+          <PurpleCompanion replies={library.chat.filter((m) => m.role === "companion").length} />
+          </View>
           <View style={[u.row, { paddingBottom: 10 }]}>
             <View style={{ flex: 1 }}>
               <Field
