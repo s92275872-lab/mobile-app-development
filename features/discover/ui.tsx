@@ -1,20 +1,12 @@
-import type { PropsWithChildren, ReactNode } from "react";
+import { ThemedView as View, ThemedPressable as Pressable, ThemedKeyboardAvoidingView as KeyboardAvoidingView, ThemedTextInput as TextInput } from "../settings/native";
+import { useRef, type ComponentRef, type PropsWithChildren, type ReactNode } from "react";
+import { CardReveal, useCardTransition } from "../navigation/CardTransition";
+import { usePreferences } from "../settings/Preferences";
+import { textColor } from "../settings/palette";
+import { themedStyle } from "../settings/native";
 import { router } from "expo-router";
 import { Image as FigmaImage } from "expo-image";
-import {
-  View,
-  Text,
-  Pressable,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  TextInput,
-  type TextProps,
-  type StyleProp,
-  type ViewStyle,
-  type TextInputProps,
-} from "react-native";
+import { Text, ScrollView, Platform, StyleSheet, type TextProps, type StyleProp, type ViewStyle, type TextInputProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 export const theme = {
   bg: "#F4F1FA",
@@ -58,6 +50,7 @@ export function Txt({
   tone = theme.ink,
   line,
   style,
+  translate = true,
   ...rest
 }: TextProps & {
   size?: number;
@@ -65,7 +58,11 @@ export function Txt({
   medium?: boolean;
   tone?: string;
   line?: number;
+  translate?: boolean;
 }) {
+  const { dark, t } = usePreferences();
+  const localize = (node: ReactNode): ReactNode => typeof node === "string" ? t(node) : Array.isArray(node) ? node.map(localize) : node;
+  const highlighted = StyleSheet.flatten(style)?.backgroundColor === "#F7E6A3";
   return (
     <Text
       {...rest}
@@ -80,13 +77,13 @@ export function Txt({
               : "Inter",
           fontSize: size,
           lineHeight: line ?? Math.ceil(size * 1.32),
-          color: tone,
+          color: highlighted ? tone : textColor(tone, dark),
           includeFontPadding: false,
         },
-        style,
+        themedStyle(style, dark),
       ]}
     >
-      {children}
+      {translate ? localize(children) : children}
     </Text>
   );
 }
@@ -97,20 +94,29 @@ export function Tap({
   style,
   selected,
   disabled = false,
+  expandTo,
 }: PropsWithChildren<{
   onPress: () => void;
   label?: string;
   style?: StyleProp<ViewStyle>;
   selected?: boolean;
   disabled?: boolean;
+  expandTo?: string;
 }>) {
+  const element = useRef<ComponentRef<typeof Pressable>>(null);
+  const transition = useCardTransition();
   return (
     <Pressable
+      ref={element}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={() => {
+        const rect = expandTo ? element.current?.getBoundingClientRect() : null;
+        if (rect && expandTo) transition.open({ path: expandTo, rect, content: children, style }, onPress);
+        else onPress();
+      }}
       style={({ pressed }) => [
         style,
         { opacity: disabled ? 0.45 : pressed ? 0.78 : 1 },
@@ -236,7 +242,7 @@ export function Page({
 }>) {
   const { top, bottom } = useSafeAreaInsets();
   return (
-    <View
+    <CardReveal><View
       style={[
         u.screen,
         { paddingTop: Math.max(top, 16), paddingBottom: tab ? 0 : bottom },
@@ -276,7 +282,7 @@ export function Page({
         </ScrollView>
       </KeyboardAvoidingView>
       {overlay}
-    </View>
+    </View></CardReveal>
   );
 }
 export function Choices({

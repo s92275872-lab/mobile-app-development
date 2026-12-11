@@ -1,8 +1,10 @@
+import { ThemedPressable as Pressable, ThemedView as View, ThemedGradient as LinearGradient } from "../../features/settings/native";
 import { Tabs } from "expo-router";
-import { Pressable, View } from "react-native";
+import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
+
 import { Picture, Txt, theme } from "../../features/discover/ui";
+import { KeyboardUIProvider, useKeyboardUI } from "../../features/navigation/KeyboardUI";
 const items = [
   ["index", "Discover"],
   ["read", "Read"],
@@ -72,11 +74,16 @@ function NavIcon({ id, active }: { id: string; active: boolean }) {
   );
 }
 export default function Main() {
+  return <KeyboardUIProvider><MainTabs /></KeyboardUIProvider>;
+}
+function MainTabs() {
   const { bottom } = useSafeAreaInsets();
+  const { keyboardOpen, keyboardVisible } = useKeyboardUI();
+  const hideNavigation = keyboardVisible || (Platform.OS !== "web" && keyboardOpen);
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
-      tabBar={({ state, navigateToTab }) => (
+      tabBar={({ state, navigateToTab }) => hideNavigation ? null : (
         <View
           style={{
             alignSelf: "center",

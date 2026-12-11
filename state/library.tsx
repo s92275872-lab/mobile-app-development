@@ -12,6 +12,7 @@ import {
 
 import type { Domain, Photo } from "../data/catalog";
 import type { ReadingMark } from "../features/reading/marks";
+import type { Appearance, InterfaceLanguage } from "../features/settings/palette";
 
 type Entry = { id: string; at: number };
 export type Discovery = Entry & {
@@ -29,32 +30,40 @@ export type Thought = Entry & {
 };
 export type Progress = { current: number; completed: number[]; at: number };
 export interface Library {
+  uiLanguage: InterfaceLanguage;
+  appearance: Appearance;
   annotations: Record<string, ReadingMark[]>;
   draftEntries: Record<string, string>;
   chat: Message[];
   progress: Record<string, Progress>;
   readingSeconds: number;
   displayName: string;
+  avatarUri: string | null;
   companion: boolean;
   readingScale: number;
   interests: Domain[];
   reads: Entry[];
+  courseReads: Entry[];
   bookmarks: Entry[];
   topics: Domain[];
   discoveries: Discovery[];
   thoughts: Thought[];
 }
 const empty: Library = {
+  uiLanguage: "en",
+  appearance: "light",
   annotations: {},
   readingSeconds: 0,
   progress: {},
   displayName: "Explorer",
+  avatarUri: null,
   companion: false,
   chat: [],
   draftEntries: {},
   readingScale: 1,
   interests: [],
   reads: [],
+  courseReads: [],
   bookmarks: [],
   topics: [],
   discoveries: [],

@@ -1,6 +1,7 @@
+import { ThemedView as View, ThemedGradient as LinearGradient } from "../settings/native";
 import { router } from "expo-router";
-import { Image, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import { Image } from "react-native";
+
 import { type Story } from "../../data/explorations";
 import { Picture, Tag, Tap, Txt, theme, u } from "./ui";
 const cardRadius = 10;
@@ -35,6 +36,7 @@ export default function StoryCard({
     <Tap
       label={item.title + " · " + item.heading}
       onPress={() => openStory(item.id)}
+      expandTo={"/article/" + item.id}
       style={[
         u.card,
         { borderRadius: cardRadius },

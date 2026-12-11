@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { AppState } from "react-native";
 import { usePathname } from "expo-router";
 import { useLibrary } from "../../state/library";
+import { recordDailyRead } from "./history";
 export default function ReadingTime() {
   const path = usePathname(),
     { update } = useLibrary();
@@ -20,6 +21,9 @@ export default function ReadingTime() {
         update((old) => ({
           ...old,
           readingSeconds: old.readingSeconds + seconds,
+          ...(path.startsWith("/article/")
+            ? { reads: recordDailyRead(old.reads, decodeURIComponent(path.split("/")[2]), Date.now()) }
+            : { courseReads: recordDailyRead(old.courseReads, decodeURIComponent(path.split("/")[2]), Date.now()) }),
         }));
       }
     }

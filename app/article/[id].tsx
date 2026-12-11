@@ -1,5 +1,6 @@
+import { ThemedKeyboardAvoidingView as KeyboardAvoidingView, ThemedPressable as Pressable, ThemedView as View } from "../../features/settings/native";
 import { useLocalSearchParams } from "expo-router";
-import { Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { Image, Keyboard, Platform, ScrollView, useWindowDimensions } from "react-native";
 import { useEffect, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
@@ -9,6 +10,8 @@ import { useLibrary, toggleBookmark } from "../../state/library";
 import { back, Empty, Page, Tap, Txt, u, theme } from "../../features/discover/ui";
 import ArticleExplore from "../../features/discover/ArticleExplore";
 import JournalEditor from "../../features/notes/JournalEditor";
+import { CardReveal } from "../../features/navigation/CardTransition";
+import { recordDailyRead } from "../../features/learning/history";
 import { AnnotatedText, ReadingTools, useReadingAnnotations } from "../../features/reading/Annotations";
 
 const sections = [
@@ -33,7 +36,7 @@ export default function Article() {
   useEffect(() => {
     if (title) update((old) => ({
       ...old,
-      reads: [{ id, at: Date.now() }, ...old.reads.filter((e) => e.id !== id)],
+      reads: recordDailyRead(old.reads, id, Date.now()),
     }));
   }, [id, title, update]);
   if (!title) return <Page title="Article"><Empty>This article is unavailable.</Empty></Page>;
@@ -45,7 +48,7 @@ export default function Article() {
   const mediaInset = 36;
   const mediaWidth = Math.min(width, 560) - mediaInset * 2;
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}
+    <CardReveal><KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}
       style={[u.screen, { paddingTop: Math.max(top, 12) }]}>
       <View style={[u.between, { paddingHorizontal: 20, paddingBottom: 10, gap: 16 }]}>
         <Tap label="Back" onPress={back} style={{ minHeight: 44, justifyContent: "center", paddingRight: 12 }}>
@@ -108,6 +111,6 @@ export default function Article() {
         <ArticleExplore key={id} course={course} next={next} />
       </ScrollView>
       {section === "read" && <ReadingTools controller={reader} />}
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingView></CardReveal>
   );
 }

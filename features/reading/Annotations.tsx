@@ -1,5 +1,6 @@
+import { ThemedView as View } from "../settings/native";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
-import { Platform, View, useWindowDimensions, type GestureResponderEvent, type ViewStyle } from "react-native";
+import { Platform, useWindowDimensions, type GestureResponderEvent, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { useLibrary } from "../../state/library";
@@ -117,7 +118,7 @@ export function AnnotatedText({ paragraphs, controller, onDrawingChange, textSty
             move(e);
             finish(g);
           }}>
-          <Txt {...textStyle(p)} selectable={false}
+          <Txt translate={false} {...textStyle(p)} selectable={false}
           accessibilityRole={marking ? "button" : undefined}
           accessibilityLabel={marking ? `${controller.tool} ${word.text.trim()}` : undefined}
           onPress={marking ? () => {

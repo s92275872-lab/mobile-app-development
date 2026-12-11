@@ -1,38 +1,9 @@
 export type Photo = "library" | "history" | "philosophy" | "art" | "freedom" | "meal" | "building" | "avatar" | "author";
 
-export const domains = [
-  {
-    id: "philosophy",
-    name: "Philosophy & Thought",
-    intro: "Meaning, freedom, ethics, and philosophical traditions.",
-    photo: "philosophy",
-    icon: "book-open",
-  },
-  {
-    id: "history",
-    name: "History & Civilization",
-    intro: "Ancient worlds, historic lives, cities, and cultural heritage.",
-    photo: "history",
-    icon: "landmark",
-  },
-  {
-    id: "art",
-    name: "Art & Aesthetics",
-    intro: "Painting, architecture, photography, and everyday beauty.",
-    photo: "art",
-    icon: "palette",
-  },
-  {
-    id: "psychology",
-    name: "Psychology & Cognition",
-    intro: "Memory, attention, emotion, and social behavior.",
-    photo: undefined,
-    icon: "brain-circuit",
-  },
-] as const;
-export type Domain = (typeof domains)[number]["id"];
-export const domainName = (id: Domain) =>
-  domains.find((d) => d.id === id)!.name;
+import { topics as domains, topicName } from "./topics";
+export { topics as domains } from "./topics";
+export type Domain = string;
+export const domainName = topicName;
 
 export interface Article {
   id: string;
@@ -182,7 +153,7 @@ export function searchArticles(q: string, selected: Domain[] = []) {
 }
 export function suggestedDomains(q: string): Domain[] {
   const matches = searchArticles(q).map((a) => a.domain);
-  return matches.length ? [...new Set(matches)] : ["philosophy", "psychology"];
+  return [...new Set(matches)];
 }
 export interface Task {
   id: string;

@@ -2,8 +2,10 @@ import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { LibraryProvider, useLibrary } from "../state/library";
-import { Txt, theme } from "../features/discover/ui";
+import { Txt } from "../features/discover/ui";
 import ReadingTime from "../features/learning/ReadingTime";
+import { CardTransitionProvider } from "../features/navigation/CardTransition";
+import { PreferencesProvider, usePreferences } from "../features/settings/Preferences";
 
 const instantScreens = new Set([
   "article/[id]",
@@ -15,15 +17,17 @@ const instantScreens = new Set([
 
 function Routes() {
   const { storageFailed } = useLibrary();
+  const { dark, palette } = usePreferences();
   return (
     <>
       <ReadingTime />
-      <StatusBar style="dark" />
+      <StatusBar style={dark ? "light" : "dark"} />
       <Stack
         screenOptions={({ route }) => ({
           headerShown: false,
           animation: instantScreens.has(route.name) ? "none" : "slide_from_right",
-          contentStyle: { backgroundColor: theme.bg },
+          presentation: ["article/[id]", "course/[id]", "lesson/[course]/[index]"].includes(route.name) ? "transparentModal" : "card",
+          contentStyle: { backgroundColor: ["article/[id]", "course/[id]", "lesson/[course]/[index]"].includes(route.name) ? "transparent" : palette.bg },
         })}
       />
       {storageFailed && (
@@ -45,7 +49,7 @@ export default function Layout() {
   if (!loaded) return null;
   return (
     <LibraryProvider>
-      <Routes />
+      <PreferencesProvider><CardTransitionProvider><Routes /></CardTransitionProvider></PreferencesProvider>
     </LibraryProvider>
   );
 }

@@ -1,6 +1,8 @@
+import { ThemedView as View } from "../../../features/settings/native";
 import { router, useLocalSearchParams } from "expo-router";
-import { Platform, View } from "react-native";
-import { useState } from "react";
+import { Platform } from "react-native";
+import { useEffect, useState } from "react";
+import { recordDailyRead } from "../../../features/learning/history";
 import { courseById, lessonsOf } from "../../../data/explorations";
 import { useLibrary } from "../../../state/library";
 import { AnnotatedText, ReadingTools, useReadingAnnotations } from "../../../features/reading/Annotations";
@@ -26,6 +28,9 @@ export default function LessonPage() {
   const paragraphs = l ? [l.body] : [];
   const reader = useReadingAnnotations(`lesson:${id}:${n}`, paragraphs);
   const [drawing, setDrawing] = useState(false);
+  useEffect(() => {
+    if (l) update((old) => ({ ...old, courseReads: recordDailyRead(old.courseReads, id, Date.now()) }));
+  }, [id, n, !!l, update]);
   if (!course || !l)
     return (
       <Page title="Lesson">

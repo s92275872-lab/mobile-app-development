@@ -1,5 +1,6 @@
+import { ThemedView as View } from "../settings/native";
 import { router } from "expo-router";
-import { Image, View } from "react-native";
+import { Image } from "react-native";
 import { type Course, lessonsOf } from "../../data/explorations";
 import { domainName } from "../../data/catalog";
 import { useLibrary } from "../../state/library";
@@ -15,6 +16,7 @@ export default function CourseCard({ course }: { course: Course }) {
     <Tap
       style={[u.card, u.row, { padding: 10, gap: 14 }]}
       onPress={() => courseLink(course.id)}
+      expandTo={"/course/" + course.id}
     >
       <Image
         source={course.cover}

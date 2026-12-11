@@ -1,6 +1,7 @@
+import { ThemedView as View } from "../settings/native";
 import { useEffect, useRef, useState } from "react";
 import { router } from "expo-router";
-import { Platform, View } from "react-native";
+import { Platform } from "react-native";
 import { useLibrary } from "../../state/library";
 import { sourceTitle } from "./companion";
 import {
@@ -64,7 +65,7 @@ export default function JournalEditor({ source, question, edit, embedded = false
   }
   const fields = <>
       <Txt size={13} tone={theme.muted}>
-        {new Date(original?.at ?? Date.now()).toLocaleDateString("en-US", {
+        {new Date(original?.at ?? Date.now()).toLocaleDateString((library.uiLanguage === "zh" ? "zh-CN" : "en-US"), {
           weekday: "long",
           month: "long",
           day: "numeric",

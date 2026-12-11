@@ -1,17 +1,18 @@
+import { ThemedView as View } from "../settings/native";
 import { router } from "expo-router";
-import { View } from "react-native";
+
 import { getArticle } from "../../data/catalog";
 import {
   storyById,
   courseById,
-  courses,
   quote,
   quoteAuthor,
 } from "../../data/explorations";
 import { useLibrary, toggleBookmark } from "../../state/library";
 import { Empty, Tap, Txt, u, theme } from "../discover/ui";
 import { openStory } from "../discover/StoryCard";
-import CourseCard, { courseLink } from "./CourseCard";
+import { courseLink } from "./CourseCard";
+export { default as History } from "./LearningHistory";
 export function Saved() {
   const { library, update } = useLibrary();
   if (!library.bookmarks.length)
@@ -38,7 +39,8 @@ export function Saved() {
                 </Txt>
               </>
             ) : (
-              <Tap onPress={() => (c ? courseLink(c.id) : openStory(id))}>
+              <Tap onPress={() => (c ? courseLink(c.id) : openStory(id))}
+                expandTo={c ? "/course/" + c.id : "/article/" + id}>
                 <Txt serif size={19}>
                   {label ?? "Saved article"} ›
                 </Txt>
@@ -52,34 +54,6 @@ export function Saved() {
           </View>
         );
       })}
-    </>
-  );
-}
-export function History() {
-  const { library } = useLibrary();
-  const recentCourses = courses
-    .filter((c) => library.progress[c.id])
-    .sort((a, b) => library.progress[b.id].at - library.progress[a.id].at);
-  return (
-    <>
-      {recentCourses.map((course) => (
-        <CourseCard key={course.id} course={course} />
-      ))}
-      {!recentCourses.length && !library.reads.length && (
-        <Empty>Your reading history begins when you open a story.</Empty>
-      )}
-      {library.reads.map((e) => (
-        <Tap key={e.id} style={[u.card, u.pad]} onPress={() => openStory(e.id)}>
-          <Txt serif size={18}>
-            {storyById(e.id)?.title ??
-              getArticle(e.id)?.title ??
-              "Reading history"}
-          </Txt>
-          <Txt size={12} tone={theme.muted}>
-            {new Date(e.at).toLocaleDateString("en-US")}
-          </Txt>
-        </Tap>
-      ))}
     </>
   );
 }

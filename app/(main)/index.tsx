@@ -1,8 +1,13 @@
+import TopicRail from "../../features/discover/TopicRail";
+import { UserAvatar } from "../../features/settings/Avatar";
+import { usePreferences } from "../../features/settings/Preferences";
+import { surfaceColor } from "../../features/settings/palette";
+import { ThemedPressable as Pressable, ThemedTextInput as TextInput, ThemedView as View } from "../../features/settings/native";
 import { useRef, useState } from "react";
 import { router } from "expo-router";
-import { Image, Pressable, ScrollView, TextInput, View } from "react-native";
+import { ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { portrait, quote, quoteAuthor, stories } from "../../data/explorations";
+import { quote, quoteAuthor, stories } from "../../data/explorations";
 import { useLibrary, toggleBookmark } from "../../state/library";
 import Svg, {
   Circle,
@@ -16,6 +21,7 @@ import Svg, {
 import { Picture, Tap, Txt, theme, u } from "../../features/discover/ui";
 import StoryCard from "../../features/discover/StoryCard";
 function DiscoverBackground() {
+  const { dark } = usePreferences();
   // Scale the entire Figma artboard horizontally so both gradient layers reach the edge.
   return (
     <View
@@ -38,12 +44,12 @@ function DiscoverBackground() {
       >
         <Defs>
           <LinearGradient id="discoverBase" x1="0%" y1="0%" x2="0%" y2="100%">
-            <Stop offset="0" stopColor="#F2EAFF" />
-            <Stop offset="1" stopColor={theme.bg} />
+            <Stop offset="0" stopColor={surfaceColor("#F2EAFF", dark)} />
+            <Stop offset="1" stopColor={surfaceColor(theme.bg, dark)} />
           </LinearGradient>
           <LinearGradient id="discoverWash" x1="0%" y1="0%" x2="0%" y2="100%">
-            <Stop offset="0" stopColor="#DDC4FF" stopOpacity={0.9} />
-            <Stop offset="1" stopColor="#EAE3F5" stopOpacity={0} />
+            <Stop offset="0" stopColor={surfaceColor("#DDC4FF", dark)} stopOpacity={0.9} />
+            <Stop offset="1" stopColor={surfaceColor("#EAE3F5", dark)} stopOpacity={0} />
           </LinearGradient>
           <LinearGradient
             id="discoverGlow"
@@ -261,9 +267,10 @@ function Pair({ first, second }: { first: number; second: number }) {
   );
 }
 export default function Discover() {
+  const { locale, t } = usePreferences();
   const insets = useSafeAreaInsets();
   const { library } = useLibrary();
-  const today = new Date().toLocaleDateString("en-US", {
+  const today = new Date().toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     weekday: "long",
@@ -285,18 +292,16 @@ export default function Discover() {
             <Txt serif size={15} tone="#8C70A6" style={{ fontStyle: "italic", letterSpacing: 0.3 }}>
               {today}
             </Txt>
-            <Txt serif size={31} line={36} accessibilityRole="header">
-              Hello, {library.displayName}
+            <Txt translate={false} serif size={31} line={36} accessibilityRole="header">
+              {t("Hello,")} {library.displayName}
             </Txt>
           </View>
           <Tap label="Profile" onPress={() => router.navigate("/profile")}>
-            <Image
-              source={portrait}
-              style={{ width: 52, height: 52, borderRadius: 26 }}
-            />
+            <UserAvatar size={52} />
           </Tap>
         </View>
         <HomeSearch />
+        <TopicRail />
         <Reflection />
         <View style={{ marginTop: 22, marginBottom: 12 }}>
           <View style={[u.row, { gap: 6 }]}>
