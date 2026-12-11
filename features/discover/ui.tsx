@@ -221,12 +221,18 @@ export function Page({
   tab = false,
   right,
   stableScrollbar = false,
+  scrollEnabled = true,
+  overlay,
+  bottomSpace = 32,
 }: PropsWithChildren<{
   title: string;
   subtitle?: string;
   tab?: boolean;
   right?: ReactNode;
   stableScrollbar?: boolean;
+  scrollEnabled?: boolean;
+  overlay?: ReactNode;
+  bottomSpace?: number;
 }>) {
   const { top, bottom } = useSafeAreaInsets();
   return (
@@ -241,11 +247,12 @@ export function Page({
         style={{ flex: 1 }}
       >
         <ScrollView
+          scrollEnabled={scrollEnabled}
           style={Platform.OS === "web" && stableScrollbar
             ? ({ scrollbarGutter: "stable" } as ViewStyle & { scrollbarGutter: string })
             : undefined}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: 16, paddingBottom: 32, gap: 16 }}
+          contentContainerStyle={{ padding: 16, paddingBottom: bottomSpace, gap: 16 }}
         >
           <View style={u.between}>
             <View style={{ flex: 1, gap: 6 }}>
@@ -268,6 +275,7 @@ export function Page({
           {children}
         </ScrollView>
       </KeyboardAvoidingView>
+      {overlay}
     </View>
   );
 }

@@ -1,7 +1,9 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
+import { useState } from "react";
 import { courseById, lessonsOf } from "../../../data/explorations";
 import { useLibrary } from "../../../state/library";
+import { AnnotatedText, ReadingTools, useReadingAnnotations } from "../../../features/reading/Annotations";
 import {
   Button,
   Empty,
@@ -21,6 +23,9 @@ export default function LessonPage() {
   const lessons = course ? lessonsOf(course) : [],
     n = Number(index),
     l = lessons[n];
+  const paragraphs = l ? [l.body] : [];
+  const reader = useReadingAnnotations(`lesson:${id}:${n}`, paragraphs);
+  const [drawing, setDrawing] = useState(false);
   if (!course || !l)
     return (
       <Page title="Lesson">
@@ -48,17 +53,14 @@ export default function LessonPage() {
     else router.dismissTo({ pathname: "/course/[id]", params: { id } });
   }
   return (
-    <Page key={`${id}:${n}`} title={l.title} subtitle={course.title}>
+    <Page key={`${id}:${n}`} title={l.title} subtitle={course.title} scrollEnabled={!drawing}
+      bottomSpace={112} overlay={<ReadingTools controller={reader} />}>
       <Tag>
         Lesson {n + 1} / {lessons.length}
       </Tag>
       <View style={[u.card, u.pad]}>
-        <Txt
-          size={17 * library.readingScale}
-          line={Math.ceil(29 * library.readingScale)}
-        >
-          {l.body}
-        </Txt>
+        <AnnotatedText key={`${id}:${n}`} paragraphs={paragraphs} controller={reader} onDrawingChange={setDrawing}
+          textStyle={() => ({ size: 17 * library.readingScale, line: Math.ceil(29 * library.readingScale) })} />
       </View>
       <View style={[u.card, u.pad]}>
         <Txt medium tone={theme.accent}>

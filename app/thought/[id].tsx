@@ -23,6 +23,7 @@ export default function ThoughtPage() {
   const { id } = useLocalSearchParams<{ id: string }>(),
     { library, update } = useLibrary(),
     [text, setText] = useState(""),
+    [chatOpen, setChatOpen] = useState(false),
     [removing, setRemoving] = useState(false),
     [shareError, setShareError] = useState("");
   const t = library.thoughts.find((n) => n.id === id);
@@ -37,6 +38,13 @@ export default function ThoughtPage() {
       ...old,
       thoughts: old.thoughts.map((n) => (n.id === id ? fn(n) : n)),
     }));
+  function openChat() {
+    if (!t!.replies?.length) modify((n) => ({
+      ...n,
+      replies: n.replies?.length ? n.replies : [{ role: "companion", text: echo(n.text, n.source) }],
+    }));
+    setChatOpen(true);
+  }
   function send() {
     const ask = text.trim();
     if (!ask) return;
@@ -124,15 +132,28 @@ export default function ThoughtPage() {
           </Button>
         </View>
       )}
-      <Txt size={21} serif>
-        AI reflection
-      </Txt>
-      <Txt size={12} tone={theme.muted}>
-        Offline preview · Saved on this device
-      </Txt>
-      {t.replies?.length ? (
+      {!chatOpen ? (
+        <Tap onPress={openChat} label="Chat about this entry"
+          style={[u.row, { marginTop: 12, padding: 20, gap: 14,
+            borderRadius: 18, backgroundColor: theme.chip }]}>
+          <CompanionAvatar />
+          <View style={{ flex: 1, gap: 7 }}>
+            <Txt medium tone={theme.deep}>{t.replies?.length ? "Continue AI chat" : "Chat about this entry"}</Txt>
+            <Txt size={12} line={19} tone={theme.muted}>Explore a thought from your journal, whenever you like.</Txt>
+          </View>
+          <Txt size={20} tone={theme.accent}>↗</Txt>
+        </Tap>
+      ) : (
         <>
-          {t.replies.map((r, i) => (
+          <View style={[u.between, { marginTop: 12 }]}>
+            <Txt size={23} serif>Chat about this entry</Txt>
+            <Tap label="Close AI chat" onPress={() => { Keyboard.dismiss(); setChatOpen(false); }}
+              style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8 }}>
+              <Txt size={12} tone={theme.accent}>Close</Txt>
+            </Tap>
+          </View>
+          <Txt size={12} tone={theme.muted}>Offline preview · Simulated AI replies</Txt>
+          {(t.replies ?? []).map((r, i) => (
             <View
               key={i}
               style={[
@@ -147,7 +168,7 @@ export default function ThoughtPage() {
               <View style={u.row}>
               {r.role === "companion" && <CompanionAvatar />}
               <Txt medium size={11} tone={theme.deep}>
-                {r.role === "companion" ? "AI reflection" : "You"}
+                {r.role === "companion" ? "Beyond AI" : "You"}
               </Txt>
               </View>
               <Txt>{r.text}</Txt>
@@ -163,6 +184,7 @@ export default function ThoughtPage() {
           </Tap>
           <Field
             multiline
+            accessibilityLabel="Message about this entry"
             value={text}
             onChangeText={setText}
             placeholder="Write a reply…"
@@ -171,18 +193,6 @@ export default function ThoughtPage() {
             Send reply
           </Button>
         </>
-      ) : (
-        <Button
-          secondary
-          onPress={() =>
-            modify((n) => ({
-              ...n,
-              replies: [{ role: "companion", text: echo(n.text, n.source) }],
-            }))
-          }
-        >
-          Request a reflection
-        </Button>
       )}
     </Page>
   );

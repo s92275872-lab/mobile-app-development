@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import type { Domain, Photo } from "../data/catalog";
+import type { ReadingMark } from "../features/reading/marks";
 
 type Entry = { id: string; at: number };
 export type Discovery = Entry & {
@@ -28,6 +29,7 @@ export type Thought = Entry & {
 };
 export type Progress = { current: number; completed: number[]; at: number };
 export interface Library {
+  annotations: Record<string, ReadingMark[]>;
   draftEntries: Record<string, string>;
   chat: Message[];
   progress: Record<string, Progress>;
@@ -43,6 +45,7 @@ export interface Library {
   thoughts: Thought[];
 }
 const empty: Library = {
+  annotations: {},
   readingSeconds: 0,
   progress: {},
   displayName: "Explorer",

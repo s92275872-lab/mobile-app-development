@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Switch, View } from "react-native";
+import { View } from "react-native";
 import { useLibrary } from "../state/library";
 import {
   Button,
@@ -14,7 +14,6 @@ import {
 export default function Preferences() {
   const { library, update } = useLibrary(),
     [name, setName] = useState(library.displayName),
-    [companion, setCompanion] = useState(library.companion),
     [size, setSize] = useState(library.readingScale > 1 ? "Large" : "Standard");
   return (
     <Page title="Preferences">
@@ -36,20 +35,6 @@ export default function Preferences() {
         />
       </View>
       <View style={[u.card, u.pad]}>
-        <View style={u.between}>
-          <Txt medium>Request reflections by default</Txt>
-          <Switch
-            accessibilityLabel="Request reflections by default"
-            value={companion}
-            onValueChange={setCompanion}
-            trackColor={{ true: theme.accent }}
-          />
-        </View>
-        <Txt tone={theme.muted} size={12}>
-          You can change this for each entry.
-        </Txt>
-      </View>
-      <View style={[u.card, u.pad]}>
         <Txt medium>Privacy and storage</Txt>
         <Txt tone={theme.muted}>
           Your preferences, progress, entries, and conversations are stored on
@@ -62,7 +47,6 @@ export default function Preferences() {
           update((old) => ({
             ...old,
             displayName: name.trim(),
-            companion,
             readingScale: size === "Standard" ? 1 : 1.2,
           }));
           back();

@@ -4,6 +4,15 @@ import { StatusBar } from "expo-status-bar";
 import { LibraryProvider, useLibrary } from "../state/library";
 import { Txt, theme } from "../features/discover/ui";
 import ReadingTime from "../features/learning/ReadingTime";
+
+const instantScreens = new Set([
+  "article/[id]",
+  "course/[id]",
+  "lesson/[course]/[index]",
+  "history",
+  "saved",
+]);
+
 function Routes() {
   const { storageFailed } = useLibrary();
   return (
@@ -11,10 +20,11 @@ function Routes() {
       <ReadingTime />
       <StatusBar style="dark" />
       <Stack
-        screenOptions={{
+        screenOptions={({ route }) => ({
           headerShown: false,
+          animation: instantScreens.has(route.name) ? "none" : "slide_from_right",
           contentStyle: { backgroundColor: theme.bg },
-        }}
+        })}
       />
       {storageFailed && (
         <Txt accessibilityRole="alert">

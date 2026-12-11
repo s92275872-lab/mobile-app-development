@@ -65,10 +65,10 @@ export default function StoryCard({
         style={{
           flex: 1,
           paddingHorizontal: hero ? 15 : 12,
-          paddingTop: hero ? 8 : 7,
-          paddingBottom: hero ? 16 : 12,
+          paddingTop: hero ? 8 : mode === "small" ? 10 : 7,
+          paddingBottom: hero ? 16 : mode === "small" ? 14 : 12,
           justifyContent: mode === "small" ? "flex-start" : "center",
-          gap: 5,
+          gap: mode === "small" ? 9 : 5,
         }}
       >
         <Tag large={hero}>{item.tag}</Tag>
@@ -76,7 +76,6 @@ export default function StoryCard({
           serif
           medium
           size={hero ? 21 : 17}
-          style={mode === "small" ? { minHeight: 46 } : undefined}
         >
           {item.title}
         </Txt>
@@ -88,7 +87,7 @@ export default function StoryCard({
         <View
           style={[
             u.between,
-            { flexWrap: "wrap", gap: 8, paddingTop: 3 },
+            { flexWrap: "wrap", gap: mode === "small" ? 12 : 8, paddingTop: mode === "small" ? 0 : 3 },
             mode === "small" && {
               marginTop: "auto",
               flexDirection: "column",
@@ -109,9 +108,11 @@ export default function StoryCard({
                 borderColor: "rgba(255,255,255,.85)",
                 width: 92,
                 minHeight: 32,
-                alignSelf: "flex-end",
-                marginLeft: "auto",
-                justifyContent: "center",
+                alignSelf: mode === "small" ? "flex-start" : "flex-end",
+                // Align the Explore lettering with the title, not the pill edge.
+                marginLeft: mode === "small" ? -12 : "auto",
+                paddingHorizontal: mode === "small" ? 11 : 0,
+                justifyContent: mode === "small" ? "flex-start" : "center",
                 paddingVertical: 6,
                 gap: 7,
               },

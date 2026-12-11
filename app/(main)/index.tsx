@@ -85,21 +85,27 @@ function HomeSearch() {
       style={{
         flexDirection: "row",
         alignItems: "center",
+        alignSelf: "flex-start",
+        width: "88%",
+        maxWidth: 420,
         marginBottom: 18,
-        borderRadius: 14,
+        borderRadius: 12,
         backgroundColor: focused ? "#FFFFFF" : "rgba(250,248,252,0.80)",
         borderWidth: 1,
         borderColor: focused ? "#D5D5DC" : "rgba(117,86,181,0.13)",
-        boxShadow: focused ? "0 0 0 3px rgba(255,255,255,0.75)" : "none",
+        boxShadow: focused
+          ? "0 3px 10px rgba(88,64,120,0.10), 0 0 0 3px rgba(255,255,255,0.75)"
+          : "0 3px 10px rgba(88,64,120,0.10)",
       }}
     >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Search"
         onPress={submit}
+        hitSlop={4}
         style={{
           width: 44,
-          minHeight: 44,
+          minHeight: 36,
           alignItems: "center",
           justifyContent: "center",
         }}
@@ -140,12 +146,12 @@ function HomeSearch() {
         style={{
           flex: 1,
           minWidth: 0,
-          minHeight: 44,
-          paddingVertical: 8,
+          minHeight: 36,
+          paddingVertical: 6,
           paddingLeft: 0,
           paddingRight: 8,
           fontFamily: "Inter",
-          fontSize: 16,
+          fontSize: 15,
           color: theme.ink,
           outlineWidth: 0,
           outlineStyle: "solid",
@@ -155,13 +161,14 @@ function HomeSearch() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Clear search"
+          hitSlop={4}
           onPress={() => {
             setQuery("");
             input.current?.focus();
           }}
           style={{
             width: 44,
-            minHeight: 44,
+            minHeight: 36,
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -244,7 +251,7 @@ function Reflection() {
 }
 function Pair({ first, second }: { first: number; second: number }) {
   return (
-    <View style={{ flexDirection: "row", gap: 12 }}>
+    <View style={{ flexDirection: "row", gap: 18 }}>
       {[first, second].map((i) => (
         <View key={i} style={{ flex: 1, minWidth: 0 }}>
           <StoryCard item={stories[i]} />
@@ -260,7 +267,7 @@ export default function Discover() {
     month: "short",
     day: "numeric",
     weekday: "long",
-  }).toUpperCase();
+  });
   return (
     <View style={u.screen}>
       <ScrollView
@@ -274,8 +281,8 @@ export default function Discover() {
       >
         <DiscoverBackground />
         <View style={[u.between, { marginBottom: 25 }]}>
-          <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
-            <Txt size={11} medium tone={theme.muted}>
+          <View style={{ flex: 1, minWidth: 0, gap: 12 }}>
+            <Txt serif size={15} tone="#8C70A6" style={{ fontStyle: "italic", letterSpacing: 0.3 }}>
               {today}
             </Txt>
             <Txt serif size={31} line={36} accessibilityRole="header">
@@ -324,7 +331,7 @@ export default function Discover() {
           <Txt size={20} tone="#9B82B9">→</Txt>
         </Tap>
         <StoryCard item={stories[0]} mode="hero" />
-        <View style={{ gap: 14, marginTop: 22 }}>
+        <View style={{ gap: 22, marginTop: 22 }}>
           <Pair first={1} second={2} />
           <StoryCard item={stories[3]} mode="wide" />
           <Pair first={4} second={5} />

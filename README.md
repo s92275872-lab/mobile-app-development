@@ -1,6 +1,6 @@
 # 移动应用开发
 
-Beyond 是面向大学生的英文知识探索应用。可以从 Discover 阅读文章，在 Read 回看学习记录和收藏，在 Notes 写日记或使用离线模拟聊天。阅读进度和笔记保存在各自的设备上。项目自带图片、字体和示例内容，运行时无需配置 API 密钥。
+Beyond 是面向大学生的英文知识探索应用。可以从 Discover 阅读文章，在 Read 回看学习记录和收藏，在 Notes 写日记或使用离线模拟聊天。阅读进度、笔记和正文标记保存在各自的设备上。项目自带图片、字体和示例内容，运行时无需配置 API 密钥。
 
 ## 在手机上运行
 
@@ -25,4 +25,17 @@ npx expo start --go --lan
 git pull --ff-only
 npm ci
 npx expo start --go --lan
+```
+
+## 阅读标记
+
+在文章或课程阅读页点击右下角的圆形笔按钮，选择 Highlight（高亮）、Underline（下划线）或 Erase（擦除），再用手指拖过文字；也可以点击单个词。Undo 可撤销本次阅读中最近的修改，关闭笔工具后恢复普通阅读。标记会在退出或刷新后保留。
+
+标记保存在 `state/library.tsx` 的 `annotations` 字段中，文章使用 `article:<id>`，课节使用 `lesson:<course>:<index>` 作为键。每条标记记录段落、原文字符范围、样式和选中文字，调整字号或换行后仍能定位；当前没有服务器同步。
+
+## 开发检查
+
+```sh
+npm run typecheck
+node --test tests/reading-marks.test.mjs
 ```
