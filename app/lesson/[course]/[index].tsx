@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { useState } from "react";
 import { courseById, lessonsOf } from "../../../data/explorations";
 import { useLibrary } from "../../../state/library";
@@ -53,7 +53,7 @@ export default function LessonPage() {
     else router.dismissTo({ pathname: "/course/[id]", params: { id } });
   }
   return (
-    <Page key={`${id}:${n}`} title={l.title} subtitle={course.title} scrollEnabled={!drawing}
+    <Page key={`${id}:${n}`} title={l.title} subtitle={course.title} scrollEnabled={Platform.OS === "web" || !drawing}
       bottomSpace={112} overlay={<ReadingTools controller={reader} />}>
       <Tag>
         Lesson {n + 1} / {lessons.length}

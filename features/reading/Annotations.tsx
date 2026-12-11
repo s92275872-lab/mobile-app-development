@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
-import { Platform, View, useWindowDimensions, type GestureResponderEvent, type LayoutRectangle, type ViewStyle } from "react-native";
+import { Platform, View, useWindowDimensions, type GestureResponderEvent, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { useLibrary } from "../../state/library";
 import { Tap, Txt, theme, u } from "../discover/ui";
 import { markRanges, readingWords, validMarks, type MarkRange, type ReadingMark, type ReadingTool } from "./marks";
+import { hitWord, strokeOrigin, type Point, type WordBox } from "./hitTesting";
 
 export function useReadingAnnotations(source: string, paragraphs: string[]) {
   const { library, update } = useLibrary();
@@ -33,8 +34,7 @@ export function useReadingAnnotations(source: string, paragraphs: string[]) {
   return { marks, tool, setTool: selectTool, close, apply, undo, canUndo: !!history.length, status };
 }
 type Controller = ReturnType<typeof useReadingAnnotations>;
-type Point = { x: number; y: number };
-type Stroke = { origin?: Point; first: Point; last: Point; start?: number; end?: number; released: boolean; tool: ReadingTool };
+type Stroke = { origin: Point; boxes: WordBox[]; start: number; end: number; tool: ReadingTool };
 
 export function AnnotatedText({ paragraphs, controller, onDrawingChange, textStyle }: {
   paragraphs: string[];
@@ -42,32 +42,20 @@ export function AnnotatedText({ paragraphs, controller, onDrawingChange, textSty
   onDrawingChange: (drawing: boolean) => void;
   textStyle: (paragraph: number) => { size: number; line: number; serif?: boolean };
 }) {
-  const root = useRef<ComponentRef<typeof View>>(null);
   const words = useMemo(() => readingWords(paragraphs), [paragraphs.join("\0")]);
-  const paragraphLayouts = useRef<Record<number, LayoutRectangle>>({});
-  const wordLayouts = useRef<Record<number, LayoutRectangle>>({});
+  const wordNodes = useRef<Record<number, ComponentRef<typeof View> | null>>({});
   const stroke = useRef<Stroke | null>(null);
   const lastTouch = useRef(0);
   const [preview, setPreview] = useState<[number, number] | null>(null);
   const marking = controller.tool !== "read";
   useEffect(() => () => onDrawingChange(false), [onDrawingChange]);
 
-  function nearest(point: Point, origin: Point) {
-    let best = -1, distance = Infinity;
-    words.forEach((word, i) => {
-      const p = paragraphLayouts.current[word.paragraph], w = wordLayouts.current[i];
-      if (!p || !w) return;
-      const x = point.x - origin.x - p.x, y = point.y - origin.y - p.y;
-      const dx = Math.max(w.x - x, 0, x - w.x - w.width);
-      const dy = Math.max(w.y - y, 0, y - w.y - w.height);
-      const d = dx * dx + dy * dy * 4;
-      if (d < distance) { distance = d; best = i; }
-    });
-    return best;
+  function nearest(point: Point, g: Stroke) {
+    return hitWord({ x: point.x - g.origin.x, y: point.y - g.origin.y }, g.boxes, g.end);
   }
   function finish(g: Stroke) {
     if (stroke.current !== g) return;
-    if (g.start !== undefined && g.end !== undefined && g.start >= 0 && g.end >= 0) {
+    if (g.start >= 0 && g.end >= 0) {
       const ranges: MarkRange[] = [];
       words.slice(Math.min(g.start, g.end), Math.max(g.start, g.end) + 1).forEach((word) => {
         const previous = ranges[ranges.length - 1];
@@ -84,45 +72,32 @@ export function AnnotatedText({ paragraphs, controller, onDrawingChange, textSty
   function point(e: GestureResponderEvent): Point {
     return { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
   }
-  function start(e: GestureResponderEvent) {
+  function start(index: number, e: GestureResponderEvent) {
+    const anchor = wordNodes.current[index]?.getBoundingClientRect();
+    if (!anchor) return;
+    // Read live geometry once per stroke. onLayout may keep stale positions
+    // when words wrap without changing their individual sizes.
+    const boxes = words.flatMap((_, i) => {
+      const rect = wordNodes.current[i]?.getBoundingClientRect();
+      return rect && rect.width > 0 ? [{ index: i, x: rect.x, y: rect.y, width: rect.width, height: rect.height }] : [];
+    });
     lastTouch.current = Date.now();
-    const g: Stroke = { first: point(e), last: point(e), released: false, tool: controller.tool };
+    const g: Stroke = { origin: strokeOrigin(e.nativeEvent, anchor), boxes,
+      start: index, end: index, tool: controller.tool };
     stroke.current = g;
     onDrawingChange(true);
-    root.current?.measureInWindow((x, y) => {
-      if (stroke.current !== g) return;
-      g.origin = { x, y };
-      g.start = nearest(g.first, g.origin);
-      g.end = nearest(g.last, g.origin);
-      if (g.released) finish(g);
-      else if (g.start >= 0 && g.end >= 0) setPreview([g.start, g.end]);
-    });
+    setPreview([index, index]);
   }
   function move(e: GestureResponderEvent) {
     const g = stroke.current;
     if (!g) return;
-    g.last = point(e);
-    if (g.origin) {
-      g.end = nearest(g.last, g.origin);
-      if (g.start !== undefined && g.start >= 0 && g.end >= 0) setPreview([g.start, g.end]);
-    }
+    g.end = nearest(point(e), g);
+    if (g.end >= 0) setPreview([g.start, g.end]);
   }
-  return <View ref={root} collapsable={false} style={[{ gap: 24 }, Platform.OS === "web" && marking
-    ? ({ touchAction: "none", userSelect: "none" } as ViewStyle) : undefined]}
-    onStartShouldSetResponderCapture={() => marking}
-    onResponderGrant={start} onResponderMove={move}
-    onResponderTerminationRequest={() => false}
-    onResponderTerminate={() => { stroke.current = null; setPreview(null); onDrawingChange(false); }}
-    onResponderRelease={(e) => {
-      const g = stroke.current;
-      if (!g) return;
-      move(e);
-      g.released = true;
-      if (g.origin) finish(g);
-    }}>
+  return <View style={[{ gap: 24 }, Platform.OS === "web" && marking
+    ? ({ touchAction: "none", userSelect: "none" } as ViewStyle) : undefined]}>
     {paragraphs.map((paragraph, p) => <View key={p} accessible={!marking}
       accessibilityLabel={!marking ? paragraph : undefined}
-      onLayout={(e) => { paragraphLayouts.current[p] = e.nativeEvent.layout; }}
       style={{ flexDirection: "row", flexWrap: "wrap" }}>
       {words.map((word, i) => {
         if (word.paragraph !== p) return null;
@@ -130,17 +105,31 @@ export function AnnotatedText({ paragraphs, controller, onDrawingChange, textSty
         const selected = preview && i >= Math.min(...preview) && i <= Math.max(...preview);
         const highlighted = matching.some((m) => m.kind === "highlight") || (selected && controller.tool === "highlight");
         const underlined = matching.some((m) => m.kind === "underline") || (selected && controller.tool === "underline");
-        return <Txt key={word.start} {...textStyle(p)} selectable={false}
-          onLayout={(e) => { wordLayouts.current[i] = e.nativeEvent.layout; }}
+        return <View key={word.start} ref={(node) => { wordNodes.current[i] = node; }}
+          style={{ paddingBottom: 5 }} collapsable={false}
+          onStartShouldSetResponderCapture={() => marking}
+          onResponderGrant={(e) => start(i, e)} onResponderMove={move}
+          onResponderTerminationRequest={() => false}
+          onResponderTerminate={() => { stroke.current = null; setPreview(null); onDrawingChange(false); }}
+          onResponderRelease={(e) => {
+            const g = stroke.current;
+            if (!g) return;
+            move(e);
+            finish(g);
+          }}>
+          <Txt {...textStyle(p)} selectable={false}
           accessibilityRole={marking ? "button" : undefined}
           accessibilityLabel={marking ? `${controller.tool} ${word.text.trim()}` : undefined}
           onPress={marking ? () => {
             if (Date.now() - lastTouch.current > 300) controller.apply([word]);
           } : undefined}
-          style={{ backgroundColor: selected && controller.tool === "erase" ? "#E4DDEB" : highlighted ? "#F7E6A3" : "transparent",
-            textDecorationLine: underlined ? "underline" : "none", textDecorationColor: "#9569B9", borderRadius: 3 }}>
+          style={{ backgroundColor: selected && controller.tool === "erase" ? "#E4DDEB" : highlighted ? "#F7E6A3" : "transparent", borderRadius: 3 }}>
           {word.text}
-        </Txt>;
+          </Txt>
+          {underlined && <View pointerEvents="none" testID={`reading-underline-${p}-${word.start}`}
+            style={{ position: "absolute", left: 0, right: 0, bottom: 1, height: 2.5,
+              borderRadius: 1, backgroundColor: "#80519F" }} />}
+        </View>;
       })}
     </View>)}
   </View>;

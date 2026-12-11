@@ -73,7 +73,7 @@ export default function Article() {
         </Pressable>)}
       </View>
       <ScrollView key={id + ":read"} showsVerticalScrollIndicator={false}
-        scrollEnabled={!drawing}
+        scrollEnabled={Platform.OS === "web" || !drawing}
         style={{ flex: 1, display: section === "read" ? "flex" : "none" }}
         contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) + 112 }}>
         <View style={{ paddingHorizontal: 24, paddingTop: 28, paddingBottom: 26, gap: 16 }}>

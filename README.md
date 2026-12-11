@@ -37,5 +37,5 @@ npx expo start --go --lan
 
 ```sh
 npm run typecheck
-node --test tests/reading-marks.test.mjs
+node --test tests/reading-marks.test.mjs tests/reading-hit-testing.test.mjs
 ```
