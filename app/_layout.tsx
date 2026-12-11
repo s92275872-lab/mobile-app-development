@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { LibraryProvider, useLibrary } from "../state/library";
+import { CardsProvider } from "../state/cards";
 import { Txt, theme } from "../features/discover/ui";
 import ReadingTime from "../features/learning/ReadingTime";
 
@@ -45,7 +46,9 @@ export default function Layout() {
   if (!loaded) return null;
   return (
     <LibraryProvider>
-      <Routes />
+      <CardsProvider>
+        <Routes />
+      </CardsProvider>
     </LibraryProvider>
   );
 }

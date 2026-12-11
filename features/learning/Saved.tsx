@@ -2,18 +2,19 @@ import { router } from "expo-router";
 import { View } from "react-native";
 import { getArticle } from "../../data/catalog";
 import {
-  storyById,
   courseById,
   courses,
   quote,
   quoteAuthor,
 } from "../../data/explorations";
 import { useLibrary, toggleBookmark } from "../../state/library";
+import { useCards } from "../../state/cards";
 import { Empty, Tap, Txt, u, theme } from "../discover/ui";
 import { openStory } from "../discover/StoryCard";
 import CourseCard, { courseLink } from "./CourseCard";
 export function Saved() {
   const { library, update } = useLibrary();
+  const { cards } = useCards();
   if (!library.bookmarks.length)
     return (
       <Empty>
@@ -25,7 +26,7 @@ export function Saved() {
       {library.bookmarks.map((entry) => {
         const id = entry.id,
           c = id.startsWith("course:") ? courseById(id.slice(7)) : undefined;
-        const label = c?.title ?? storyById(id)?.title ?? getArticle(id)?.title;
+        const label = c?.title ?? cards.find((card) => card.id === id)?.title ?? getArticle(id)?.title;
         return (
           <View key={id} style={[u.card, u.pad]}>
             {id === "reflection" ? (
@@ -57,6 +58,7 @@ export function Saved() {
 }
 export function History() {
   const { library } = useLibrary();
+  const { cards } = useCards();
   const recentCourses = courses
     .filter((c) => library.progress[c.id])
     .sort((a, b) => library.progress[b.id].at - library.progress[a.id].at);
@@ -71,7 +73,7 @@ export function History() {
       {library.reads.map((e) => (
         <Tap key={e.id} style={[u.card, u.pad]} onPress={() => openStory(e.id)}>
           <Txt serif size={18}>
-            {storyById(e.id)?.title ??
+            {cards.find((card) => card.id === e.id)?.title ??
               getArticle(e.id)?.title ??
               "Reading history"}
           </Txt>

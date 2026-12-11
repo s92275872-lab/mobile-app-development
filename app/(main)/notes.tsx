@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { router } from "expo-router";
 import { View, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,33 +13,53 @@ import {
   theme,
 } from "../../features/discover/ui";
 import { useLibrary } from "../../state/library";
-import { sourceTitle, echo } from "../../features/notes/companion";
-import { useRef } from "react";
+import { useSourceTitle } from "../../features/notes/companion";
+import { askStudyChat, maxStudyMessageLength, type StudyMessage } from "../../features/notes/studyChat";
+import ChatMarkdown from "../../features/notes/ChatMarkdown";
 import PurpleCompanion, { CompanionAvatar } from "../../features/notes/PurpleCompanion";
 export default function Notes() {
+  const sourceTitle = useSourceTitle();
   const [tab, setTab] = useState("Journal"),
     [query, setQuery] = useState(""),
     [message, setMessage] = useState("");
   const { library, update } = useLibrary(),
     { top } = useSafeAreaInsets();
   const thread = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [sending, setSending] = useState(false);
+  const [chatError, setChatError] = useState("");
+  const sendingRef = useRef(false);
+  const history = useRef<StudyMessage[]>([]);
   const entries = library.thoughts.filter((t) =>
     (t.text + " " + sourceTitle(t.source))
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
-  function send() {
+  async function send() {
     const text = message.trim();
-    if (!text) return;
-    update((old) => ({
-      ...old,
-      chat: [
-        ...old.chat,
-        { role: "reader", text },
-        { role: "companion", text: echo(text, undefined, old.chat.length / 2) },
-      ],
-    }));
-    setMessage("");
+    if (!text || sendingRef.current) return;
+    sendingRef.current = true;
+    setSending(true);
+    setChatError("");
+    const messages: StudyMessage[] = [...history.current, { role: "user", content: text }];
+    try {
+      const { reply, inScope } = await askStudyChat(messages);
+      if (inScope) {
+        history.current = [
+          ...messages,
+          { role: "assistant" as const, content: reply.slice(0, maxStudyMessageLength) },
+        ].slice(-8);
+      }
+      update((old) => ({
+        ...old,
+        chat: [...old.chat, { role: "reader", text }, { role: "companion", text: reply }],
+      }));
+      setMessage("");
+    } catch (error) {
+      setChatError(error instanceof Error ? error.message : "Please try again.");
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
+    }
   }
   return (
     <KeyboardAvoidingView
@@ -107,7 +127,7 @@ export default function Notes() {
       ) : (
         <>
           <Txt size={12} tone={theme.muted}>
-            Offline preview · Simulated AI replies
+            Ask about what you're learning. Chat messages are sent to DeepSeek.
           </Txt>
           <View style={{ flex: 1, minHeight: 0 }}>
           <ScrollView
@@ -120,7 +140,7 @@ export default function Notes() {
             contentContainerStyle={{ gap: 16, paddingBottom: 166 }}
           >
             {!library.chat.length && (
-              <Empty>What would you like to explore today?</Empty>
+              <Empty>What are you curious about today? Start with any topic you’d like to explore.</Empty>
             )}
             {library.chat.map((m, i) => (
               <View
@@ -140,13 +160,16 @@ export default function Notes() {
                 <Txt medium size={11} tone={theme.deep}>
                   {m.role === "reader" ? "You" : "Beyond AI"}
                 </Txt>
-                <Txt>{m.text}</Txt>
+                {m.role === "companion" ? <ChatMarkdown text={m.text} /> : <Txt>{m.text}</Txt>}
                 </View>
               </View>
             ))}
           </ScrollView>
           <PurpleCompanion replies={library.chat.filter((m) => m.role === "companion").length} />
           </View>
+          {!!chatError && (
+            <Txt size={12} tone={theme.muted} accessibilityRole="alert">{chatError}</Txt>
+          )}
           <View style={[u.row, { paddingBottom: 10 }]}>
             <View style={{ flex: 1 }}>
               <Field
@@ -154,11 +177,13 @@ export default function Notes() {
                 value={message}
                 onChangeText={setMessage}
                 onSubmitEditing={send}
+                editable={!sending}
+                maxLength={maxStudyMessageLength}
                 returnKeyType="send"
               />
             </View>
-            <Button disabled={!message.trim()} onPress={send}>
-              Send
+            <Button disabled={sending || !message.trim()} onPress={send}>
+              {sending ? "Thinking…" : "Send"}
             </Button>
           </View>
         </>

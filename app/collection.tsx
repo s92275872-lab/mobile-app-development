@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { View, Image } from "react-native";
+import { View } from "react-native";
 import { domains, type Domain } from "../data/catalog";
-import { stories } from "../data/explorations";
+import { useCards } from "../state/cards";
 import { toggle, useLibrary } from "../state/library";
 import {
   Empty,
@@ -14,17 +14,18 @@ import {
   u,
   theme,
 } from "../features/discover/ui";
-import { openStory } from "../features/discover/StoryCard";
+import { openStory, StoryArtwork } from "../features/discover/StoryCard";
 export default function Collection() {
   const params = useLocalSearchParams<{ q?: string }>();
   const [q, setQ] = useState(params.q ?? ""),
     [selectedDomains, setSelectedDomains] = useState<Domain[]>([]);
   const { library } = useLibrary();
-  const items = stories
+  const { cards, refresh } = useCards();
+  const items = cards
     .filter(
       (s) =>
         (!selectedDomains.length || selectedDomains.includes(s.domain)) &&
-        (s.title + s.heading + s.tag + s.excerpt)
+        [s.title, s.heading, s.tag, s.excerpt, ...s.tags].join(" ")
           .toLowerCase()
           .includes(q.trim().toLowerCase()),
     )
@@ -34,7 +35,11 @@ export default function Collection() {
         Number(library.interests.includes(a.domain)),
     );
   return (
-    <Page title="Sparks of Insight" stableScrollbar>
+    <Page
+      title="Sparks of Insight"
+      stableScrollbar
+      pullToRefresh={{ refresh, edgeColor: theme.bg }}
+    >
       <Field
         value={q}
         onChangeText={setQ}
@@ -95,8 +100,8 @@ export default function Collection() {
           style={[u.card, u.row, { padding: 10 }]}
           onPress={() => openStory(s.id)}
         >
-          <Image
-            source={s.image}
+          <StoryArtwork
+            item={s}
             style={{ height: 74, width: 78, borderRadius: 14 }}
           />
           <View style={{ flex: 1, gap: 5 }}>
@@ -107,6 +112,7 @@ export default function Collection() {
             <Txt size={12} tone={theme.muted}>
               {s.heading}
             </Txt>
+            {!!s.tags.length && <Txt size={11} tone={theme.muted}>{s.tags.slice(0, 3).join(" · ")}</Txt>}
           </View>
         </Tap>
       ))}

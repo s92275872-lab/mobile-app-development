@@ -5,7 +5,6 @@ import {
   View,
   Text,
   Pressable,
-  ScrollView,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -16,6 +15,7 @@ import {
   type TextInputProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import PullRefreshScrollView, { type PullRefreshOptions } from "./PullRefreshScrollView";
 export const theme = {
   bg: "#F4F1FA",
   ink: "#342C43",
@@ -221,6 +221,7 @@ export function Page({
   tab = false,
   right,
   stableScrollbar = false,
+  pullToRefresh,
   scrollEnabled = true,
   overlay,
   bottomSpace = 32,
@@ -230,6 +231,7 @@ export function Page({
   tab?: boolean;
   right?: ReactNode;
   stableScrollbar?: boolean;
+  pullToRefresh?: PullRefreshOptions;
   scrollEnabled?: boolean;
   overlay?: ReactNode;
   bottomSpace?: number;
@@ -246,13 +248,18 @@ export function Page({
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1 }}
       >
-        <ScrollView
+        <PullRefreshScrollView
           scrollEnabled={scrollEnabled}
+          pullToRefresh={pullToRefresh}
           style={Platform.OS === "web" && stableScrollbar
             ? ({ scrollbarGutter: "stable" } as ViewStyle & { scrollbarGutter: string })
             : undefined}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: 16, paddingBottom: bottomSpace, gap: 16 }}
+          contentContainerStyle={{
+            padding: 16, paddingBottom: bottomSpace, gap: 16,
+            backgroundColor: pullToRefresh ? theme.bg : undefined,
+            flexGrow: pullToRefresh ? 1 : undefined,
+          }}
         >
           <View style={u.between}>
             <View style={{ flex: 1, gap: 6 }}>
@@ -273,7 +280,7 @@ export function Page({
             {right}
           </View>
           {children}
-        </ScrollView>
+        </PullRefreshScrollView>
       </KeyboardAvoidingView>
       {overlay}
     </View>

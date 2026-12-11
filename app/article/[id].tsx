@@ -1,13 +1,15 @@
 import { useLocalSearchParams } from "expo-router";
-import { Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { useEffect, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
-import { storyById, stories, courseById } from "../../data/explorations";
+import { courseById } from "../../data/explorations";
+import { useCards } from "../../state/cards";
 import { getArticle } from "../../data/catalog";
 import { useLibrary, toggleBookmark } from "../../state/library";
 import { back, Empty, Page, Tap, Txt, u, theme } from "../../features/discover/ui";
 import ArticleExplore from "../../features/discover/ArticleExplore";
+import { StoryArtwork } from "../../features/discover/StoryCard";
 import JournalEditor from "../../features/notes/JournalEditor";
 import { AnnotatedText, ReadingTools, useReadingAnnotations } from "../../features/reading/Annotations";
 
@@ -24,7 +26,8 @@ export default function Article() {
   const { width } = useWindowDimensions();
   const [section, setSection] = useState<(typeof sections)[number]["id"]>("read");
   useEffect(() => { setSection("read"); }, [id]);
-  const s = storyById(id), legacy = getArticle(id);
+  const { cards, refreshing } = useCards();
+  const s = cards.find((card) => card.id === id), legacy = getArticle(id);
   const title = s?.heading ?? legacy?.title;
   const paragraphs = s?.paragraphs ?? legacy?.body ?? [];
   const reader = useReadingAnnotations("article:" + id, paragraphs);
@@ -36,11 +39,11 @@ export default function Article() {
       reads: [{ id, at: Date.now() }, ...old.reads.filter((e) => e.id !== id)],
     }));
   }, [id, title, update]);
-  if (!title) return <Page title="Article"><Empty>This article is unavailable.</Empty></Page>;
+  if (!title) return <Page title="Article"><Empty>{refreshing ? "Loading article…" : "This article is unavailable."}</Empty></Page>;
 
   const saved = library.bookmarks.some((x) => x.id === id);
-  const course = s ? courseById(s.course) : undefined;
-  const next = s ? stories.find((t) => t.id !== id && t.course === s.course) : undefined;
+  const course = s?.course ? courseById(s.course) : undefined;
+  const next = s && cards.find((t) => t.id !== id && (s.course ? t.course === s.course : t.domain === s.domain));
   const prompt = s?.prompt ?? legacy?.question;
   const mediaInset = 36;
   const mediaWidth = Math.min(width, 560) - mediaInset * 2;
@@ -87,13 +90,26 @@ export default function Article() {
           </View>
         </View>
         {s && <View style={{ marginHorizontal: mediaInset, borderRadius: 12, overflow: "hidden", marginBottom: 30 }}>
-          <Image source={s.image} accessibilityLabel={s.heading}
+          <StoryArtwork item={s} accessibilityLabel={s.heading} contentFit={s.imageUrl ? "contain" : "cover"}
             style={{ width: "100%", height: mediaWidth / 1.65 }} />
         </View>}
         <View style={{ paddingHorizontal: 24 }}>
           <AnnotatedText key={id} paragraphs={paragraphs} controller={reader} onDrawingChange={setDrawing}
             textStyle={(index) => ({ serif: index === 0, size: (index === 0 ? 22 : 16) * library.readingScale,
               line: Math.ceil((index === 0 ? 32 : 30) * library.readingScale) })} />
+          {prompt && (
+            <View style={[u.card, u.pad, { marginTop: 16 }]}>
+              <Txt medium tone={theme.deep}>Reflect</Txt>
+              <Txt>{prompt}</Txt>
+            </View>
+          )}
+          {s?.source && (
+            <Tap label={`Open source: ${s.source.label}`}
+              onPress={() => { void Linking.openURL(s.source!.url).catch(() => {}); }}
+              style={{ marginTop: 16, paddingVertical: 8 }}>
+              <Txt size={12} tone={theme.accent}>{s.source.label} ↗</Txt>
+            </Tap>
+          )}
         </View>
       </ScrollView>
       <ScrollView key={id + ":journal"} showsVerticalScrollIndicator={false}

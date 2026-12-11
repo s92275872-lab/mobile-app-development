@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { View, Share, Keyboard } from "react-native";
-import { echo, sourceTitle } from "../../features/notes/companion";
+import { echo, useSourceTitle } from "../../features/notes/companion";
 import { useLibrary, type Thought } from "../../state/library";
 import {
   Button,
@@ -14,12 +14,15 @@ import {
   u,
   theme,
 } from "../../features/discover/ui";
-import { storyById, courseById } from "../../data/explorations";
+import { courseById } from "../../data/explorations";
+import { useCards } from "../../state/cards";
 import { getArticle } from "../../data/catalog";
 import { openStory } from "../../features/discover/StoryCard";
 import { courseLink } from "../../features/learning/CourseCard";
 import { CompanionAvatar } from "../../features/notes/PurpleCompanion";
 export default function ThoughtPage() {
+  const sourceTitle = useSourceTitle();
+  const { cards } = useCards();
   const { id } = useLocalSearchParams<{ id: string }>(),
     { library, update } = useLibrary(),
     [text, setText] = useState(""),
@@ -77,7 +80,7 @@ export default function ThoughtPage() {
           {new Date(t.at).toLocaleString("en-US")}
         </Txt>
         {t.source &&
-          (storyById(t.source) ||
+          (cards.some((card) => card.id === t.source) ||
             getArticle(t.source) ||
             courseById(t.source.slice(7))) && (
             <Tap

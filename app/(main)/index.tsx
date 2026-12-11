@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import { router } from "expo-router";
-import { Image, Pressable, ScrollView, TextInput, View } from "react-native";
+import { Image, Pressable, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { portrait, quote, quoteAuthor, stories } from "../../data/explorations";
+import { portrait, quote, quoteAuthor, type Story } from "../../data/explorations";
 import { useLibrary, toggleBookmark } from "../../state/library";
+import { recommendCards, useCards } from "../../state/cards";
 import Svg, {
   Circle,
   Defs,
@@ -15,6 +16,7 @@ import Svg, {
 } from "react-native-svg";
 import { Picture, Tap, Txt, theme, u } from "../../features/discover/ui";
 import StoryCard from "../../features/discover/StoryCard";
+import PullRefreshScrollView from "../../features/discover/PullRefreshScrollView";
 function DiscoverBackground() {
   // Scale the entire Figma artboard horizontally so both gradient layers reach the edge.
   return (
@@ -249,12 +251,13 @@ function Reflection() {
     </View>
   );
 }
-function Pair({ first, second }: { first: number; second: number }) {
+function Pair({ cards }: { cards: Story[] }) {
+  if (!cards.length) return null;
   return (
     <View style={{ flexDirection: "row", gap: 18 }}>
-      {[first, second].map((i) => (
-        <View key={i} style={{ flex: 1, minWidth: 0 }}>
-          <StoryCard item={stories[i]} />
+      {cards.map((card) => (
+        <View key={card.id} style={{ flex: 1, minWidth: 0 }}>
+          <StoryCard item={card} />
         </View>
       ))}
     </View>
@@ -263,6 +266,8 @@ function Pair({ first, second }: { first: number; second: number }) {
 export default function Discover() {
   const insets = useSafeAreaInsets();
   const { library } = useLibrary();
+  const { cards, refresh } = useCards();
+  const recommended = recommendCards(cards, library.interests, new Set(library.reads.map(({ id }) => id)), 7);
   const today = new Date().toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
@@ -270,13 +275,16 @@ export default function Discover() {
   });
   return (
     <View style={u.screen}>
-      <ScrollView
+      <PullRefreshScrollView
+        pullToRefresh={{ refresh, edgeColor: "#DFC8FF", indicatorTop: Math.max(insets.top, 12) }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingTop: Math.max(44, insets.top) + 13,
           paddingHorizontal: 16,
           paddingBottom: 16,
+          backgroundColor: theme.bg,
+          flexGrow: 1,
         }}
       >
         <DiscoverBackground />
@@ -330,14 +338,14 @@ export default function Discover() {
           <Txt size={15} medium tone="#8C70AF">View all articles</Txt>
           <Txt size={20} tone="#9B82B9">→</Txt>
         </Tap>
-        <StoryCard item={stories[0]} mode="hero" />
+        {recommended[0] && <StoryCard item={recommended[0]} mode="hero" />}
         <View style={{ gap: 22, marginTop: 22 }}>
-          <Pair first={1} second={2} />
-          <StoryCard item={stories[3]} mode="wide" />
-          <Pair first={4} second={5} />
-          <StoryCard item={stories[6]} mode="wide" />
+          <Pair cards={recommended.slice(1, 3)} />
+          {recommended[3] && <StoryCard item={recommended[3]} mode="wide" />}
+          <Pair cards={recommended.slice(4, 6)} />
+          {recommended[6] && <StoryCard item={recommended[6]} mode="wide" />}
         </View>
-      </ScrollView>
+      </PullRefreshScrollView>
     </View>
   );
 }

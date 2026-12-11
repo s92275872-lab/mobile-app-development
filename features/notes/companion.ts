@@ -1,9 +1,16 @@
 import { storyById, courseById } from "../../data/explorations";
+import { getArticle } from "../../data/catalog";
+import { useCards } from "../../state/cards";
 export function sourceTitle(source?: string) {
   if (!source) return "Personal journal";
   if (source.startsWith("course:"))
     return courseById(source.slice(7))?.title ?? "Course note";
-  return storyById(source)?.title ?? "Reading note";
+  return storyById(source)?.title ?? getArticle(source)?.title ?? "Reading note";
+}
+
+export function useSourceTitle() {
+  const { cards } = useCards();
+  return (source?: string) => cards.find((card) => card.id === source)?.title ?? sourceTitle(source);
 }
 export function echo(text: string, source?: string, turn = 0) {
   if (/light|colour|color|monet|shadow/i.test(text))

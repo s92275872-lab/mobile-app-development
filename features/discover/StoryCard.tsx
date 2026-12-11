@@ -1,11 +1,16 @@
 import { router } from "expo-router";
-import { Image, View } from "react-native";
+import { View } from "react-native";
+import { Image, type ImageProps } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { type Story } from "../../data/explorations";
 import { Picture, Tag, Tap, Txt, theme, u } from "./ui";
 const cardRadius = 10;
 export function openStory(id: string) {
   router.push({ pathname: "/article/[id]", params: { id } });
+}
+export function StoryArtwork({ item, ...props }: Omit<ImageProps, "source"> & { item: Story }) {
+  return <Image source={item.image} placeholder={item.fallbackImage} placeholderContentFit="cover"
+    cachePolicy="disk" recyclingKey={item.id} {...props} />;
 }
 export function Time({ item, hero = false }: { item: Story; hero?: boolean }) {
   return (
@@ -55,9 +60,9 @@ export default function StoryCard({
               }
         }
       >
-        <Image
-          source={item.image}
-          resizeMode="cover"
+        <StoryArtwork
+          item={item}
+          contentFit="cover"
           style={{ position: "absolute", width: "100%", height: "100%" }}
         />
       </View>

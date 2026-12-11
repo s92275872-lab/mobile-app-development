@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { router } from "expo-router";
 import { Platform, View } from "react-native";
 import { useLibrary } from "../../state/library";
-import { sourceTitle } from "./companion";
+import { useSourceTitle } from "./companion";
 import {
   back,
   Button,
@@ -19,6 +19,7 @@ export default function JournalEditor({ source, question, edit, embedded = false
   embedded?: boolean;
 }) {
   const { library, update } = useLibrary();
+  const sourceTitle = useSourceTitle();
   const [focused, setFocused] = useState(false);
   const original = library.thoughts.find((t) => t.id === edit);
   const draftKey = edit ? "edit:" + edit : (source ?? "journal");
