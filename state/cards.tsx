@@ -3,6 +3,7 @@ import Constants from "expo-constants";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { Platform } from "react-native";
 import { domains, type Domain } from "../data/catalog";
+import { cardTopicIds } from "../data/discovery";
 import { stories, withStoryImage, type CardRecord, type Story } from "../data/explorations";
 
 const cacheKey = "beyond.cards.v1";
@@ -91,20 +92,25 @@ export function recommendCards(
   cards: Story[], interests: Domain[], readIds: ReadonlySet<string>, limit: number,
 ) {
   const buckets = new Map<Domain, Story[]>();
+  const matching = new Map(cards.map((card) => [
+    card.id, cardTopicIds(card).find((topic) => interests.includes(topic)),
+  ]));
   const priority = (card: Story) =>
-    Number(interests.includes(card.domain)) * 2 + Number(!readIds.has(card.id));
+    Number(Boolean(matching.get(card.id))) * 2 + Number(!readIds.has(card.id));
   const ranked = [...cards].sort((a, b) => priority(b) - priority(a));
   const featured = ranked[0];
   if (!featured) return [];
   const selected = [featured];
   // Prioritize matching topics, alternating among them when possible.
   for (const card of ranked.slice(1)) {
-    if (interests.length && !interests.includes(card.domain)) continue;
-    const bucket = buckets.get(card.domain) ?? [];
+    const topic = matching.get(card.id);
+    if (interests.length && !topic) continue;
+    const key = topic ?? card.domain;
+    const bucket = buckets.get(key) ?? [];
     bucket.push(card);
-    buckets.set(card.domain, bucket);
+    buckets.set(key, bucket);
   }
-  const discovery = interests.length ? ranked.find((card) => !interests.includes(card.domain)) : undefined;
+  const discovery = interests.length ? ranked.find((card) => !matching.get(card.id)) : undefined;
   const matchedLimit = discovery ? limit - 1 : limit;
   while (selected.length < matchedLimit && [...buckets.values()].some((items) => items.length)) {
     for (const bucket of buckets.values()) {

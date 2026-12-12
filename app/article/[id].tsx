@@ -1,16 +1,19 @@
+import { ThemedKeyboardAvoidingView as KeyboardAvoidingView, ThemedPressable as Pressable, ThemedView as View } from "../../features/settings/native";
 import { useLocalSearchParams } from "expo-router";
-import { Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { Keyboard, Linking, Platform, ScrollView, useWindowDimensions } from "react-native";
 import { useEffect, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { courseById } from "../../data/explorations";
 import { useCards } from "../../state/cards";
+import { StoryArtwork } from "../../features/discover/StoryCard";
 import { getArticle } from "../../data/catalog";
 import { useLibrary, toggleBookmark } from "../../state/library";
 import { back, Empty, Page, Tap, Txt, u, theme } from "../../features/discover/ui";
 import ArticleExplore from "../../features/discover/ArticleExplore";
-import { StoryArtwork } from "../../features/discover/StoryCard";
 import JournalEditor from "../../features/notes/JournalEditor";
+import { CardReveal } from "../../features/navigation/CardTransition";
+import { recordDailyRead } from "../../features/learning/history";
 import { AnnotatedText, ReadingTools, useReadingAnnotations } from "../../features/reading/Annotations";
 
 const sections = [
@@ -36,7 +39,7 @@ export default function Article() {
   useEffect(() => {
     if (title) update((old) => ({
       ...old,
-      reads: [{ id, at: Date.now() }, ...old.reads.filter((e) => e.id !== id)],
+      reads: recordDailyRead(old.reads, id, Date.now()),
     }));
   }, [id, title, update]);
   if (!title) return <Page title="Article"><Empty>{refreshing ? "Loading article…" : "This article is unavailable."}</Empty></Page>;
@@ -48,7 +51,7 @@ export default function Article() {
   const mediaInset = 36;
   const mediaWidth = Math.min(width, 560) - mediaInset * 2;
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}
+    <CardReveal><KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}
       style={[u.screen, { paddingTop: Math.max(top, 12) }]}>
       <View style={[u.between, { paddingHorizontal: 20, paddingBottom: 10, gap: 16 }]}>
         <Tap label="Back" onPress={back} style={{ minHeight: 44, justifyContent: "center", paddingRight: 12 }}>
@@ -76,7 +79,7 @@ export default function Article() {
         </Pressable>)}
       </View>
       <ScrollView key={id + ":read"} showsVerticalScrollIndicator={false}
-        scrollEnabled={!drawing}
+        scrollEnabled={Platform.OS === "web" || !drawing}
         style={{ flex: 1, display: section === "read" ? "flex" : "none" }}
         contentContainerStyle={{ paddingBottom: Math.max(bottom, 24) + 112 }}>
         <View style={{ paddingHorizontal: 24, paddingTop: 28, paddingBottom: 26, gap: 16 }}>
@@ -97,20 +100,13 @@ export default function Article() {
           <AnnotatedText key={id} paragraphs={paragraphs} controller={reader} onDrawingChange={setDrawing}
             textStyle={(index) => ({ serif: index === 0, size: (index === 0 ? 22 : 16) * library.readingScale,
               line: Math.ceil((index === 0 ? 32 : 30) * library.readingScale) })} />
-          {prompt && (
-            <View style={[u.card, u.pad, { marginTop: 16 }]}>
-              <Txt medium tone={theme.deep}>Reflect</Txt>
-              <Txt>{prompt}</Txt>
-            </View>
-          )}
-          {s?.source && (
-            <Tap label={`Open source: ${s.source.label}`}
-              onPress={() => { void Linking.openURL(s.source!.url).catch(() => {}); }}
-              style={{ marginTop: 16, paddingVertical: 8 }}>
-              <Txt size={12} tone={theme.accent}>{s.source.label} ↗</Txt>
-            </Tap>
-          )}
         </View>
+        {(prompt || s?.source) && <View style={{ paddingHorizontal: 24, gap: 12, marginTop: 16 }}>
+          {prompt && <View style={[u.card, u.pad]}><Txt medium>Reflect</Txt><Txt translate={false}>{prompt}</Txt></View>}
+          {s?.source && <Tap label={s.source.label} onPress={() => { void Linking.openURL(s.source!.url).catch(() => {}); }}>
+            <Txt translate={false} size={12} tone={theme.accent}>{s.source.label} ↗</Txt>
+          </Tap>}
+        </View>}
       </ScrollView>
       <ScrollView key={id + ":journal"} showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -124,6 +120,6 @@ export default function Article() {
         <ArticleExplore key={id} course={course} next={next} />
       </ScrollView>
       {section === "read" && <ReadingTools controller={reader} />}
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingView></CardReveal>
   );
 }

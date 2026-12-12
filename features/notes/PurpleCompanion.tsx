@@ -1,6 +1,7 @@
+import { ThemedPressable as Pressable, ThemedView as View } from "../settings/native";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
-import { AccessibilityInfo, Animated, AppState, Easing, Pressable, View } from "react-native";
+import { AccessibilityInfo, Animated, AppState, Easing } from "react-native";
 import Svg, { Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 import { Txt, theme } from "../discover/ui";
 
@@ -80,16 +81,16 @@ function Creature({ size, hand, expression, gesture = "wave" }: {
   );
 }
 
-export function CompanionAvatar() {
+export function CompanionAvatar({ size = 42, roundedSquare = false }: { size?: number; roundedSquare?: boolean } = {}) {
   return (
     <View accessibilityLabel="Beyond AI purple companion" accessibilityRole="image" style={{
-      width: 42, height: 42, borderRadius: 21, backgroundColor: "#F4ECFC",
+      width: size, height: size, borderRadius: roundedSquare ? 7 : size / 2, backgroundColor: "#F4ECFC",
       borderWidth: 1, borderColor: "#E6D8F3", alignItems: "center", justifyContent: "center", flexShrink: 0,
-    }}><Creature size={36} /></View>
+    }}><Creature size={size - 6} /></View>
   );
 }
 
-export default function PurpleCompanion({ replies }: { replies: number }) {
+export default function PurpleCompanion({ replies, compact = false }: { replies: number; compact?: boolean }) {
   const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(AppState.currentState === "active");
   const [reduced, setReduced] = useState(true);
@@ -147,18 +148,20 @@ export default function PurpleCompanion({ replies }: { replies: number }) {
     previousReplies.current = replies;
   }, [replies, play]);
   return (
-    <View style={{ position: "absolute", right: 0, bottom: 0, width: 128, alignItems: "center" }}>
+    <View style={compact ? { width: 64, alignItems: "center" }
+      : { position: "absolute", right: 0, bottom: 0, width: 128, alignItems: "center" }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Animate purple companion"
-        accessibilityHint="Tap for a wave, a nod, or a happy hop"
+        accessibilityHint={compact ? "Tap for an action. Long press to pause or resume motion." : "Tap for a wave, a nod, or a happy hop"}
         onPress={() => play(gestures[next.current++ % gestures.length])}
-        style={{ width: 116, height: 112, alignItems: "center", justifyContent: "center" }}>
+        onLongPress={compact ? () => setPaused((old) => !old) : undefined}
+        style={{ width: compact ? 64 : 116, height: compact ? 58 : 112, alignItems: "center", justifyContent: "center" }}>
         <Animated.View style={{ transform: [
-          { translateY: Animated.add(Animated.add(idle, nod.interpolate({ inputRange: [0, 1], outputRange: [0, 2] })), hop.interpolate({ inputRange: [0, 1], outputRange: [0, -16] })) },
+          { translateY: Animated.add(Animated.add(idle, nod.interpolate({ inputRange: [0, 1], outputRange: [0, 2] })), hop.interpolate({ inputRange: [0, 1], outputRange: [0, compact ? -7 : -16] })) },
           { rotate: nod.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "3deg"] }) },
-        ] }}><Creature size={100} hand={wave} expression={expression} gesture={gesture} /></Animated.View>
+        ] }}><Creature size={compact ? 52 : 100} hand={wave} expression={expression} gesture={gesture} /></Animated.View>
       </Pressable>
-      <Txt size={10} tone={theme.muted}>{caption}</Txt>
-      {!reduced && <Pressable accessibilityRole="button" accessibilityLabel={paused ? "Resume companion motion" : "Pause companion motion"}
+      {!compact && <Txt size={10} tone={theme.muted}>{caption}</Txt>}
+      {!compact && !reduced && <Pressable accessibilityRole="button" accessibilityLabel={paused ? "Resume companion motion" : "Pause companion motion"}
         onPress={() => setPaused((old) => !old)} style={{ paddingHorizontal: 12, paddingVertical: 7 }}>
         <Txt size={10} tone={theme.accent}>{paused ? "Resume motion" : "Pause motion"}</Txt>
       </Pressable>}

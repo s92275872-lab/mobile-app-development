@@ -1,10 +1,15 @@
+import TopicRail from "../../features/discover/TopicRail";
+import { UserAvatar } from "../../features/settings/Avatar";
+import { usePreferences } from "../../features/settings/Preferences";
+import { surfaceColor } from "../../features/settings/palette";
+import { ThemedPressable as Pressable, ThemedTextInput as TextInput, ThemedView as View } from "../../features/settings/native";
 import { useRef, useState } from "react";
 import { router } from "expo-router";
-import { Image, Pressable, TextInput, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { portrait, quote, quoteAuthor, type Story } from "../../data/explorations";
-import { useLibrary, toggleBookmark } from "../../state/library";
+import PullRefreshScrollView from "../../features/discover/PullRefreshScrollView";
 import { recommendCards, useCards } from "../../state/cards";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { quote, quoteAuthor, type Story } from "../../data/explorations";
+import { useLibrary, toggleBookmark } from "../../state/library";
 import Svg, {
   Circle,
   Defs,
@@ -16,8 +21,8 @@ import Svg, {
 } from "react-native-svg";
 import { Picture, Tap, Txt, theme, u } from "../../features/discover/ui";
 import StoryCard from "../../features/discover/StoryCard";
-import PullRefreshScrollView from "../../features/discover/PullRefreshScrollView";
 function DiscoverBackground() {
+  const { dark } = usePreferences();
   // Scale the entire Figma artboard horizontally so both gradient layers reach the edge.
   return (
     <View
@@ -40,12 +45,12 @@ function DiscoverBackground() {
       >
         <Defs>
           <LinearGradient id="discoverBase" x1="0%" y1="0%" x2="0%" y2="100%">
-            <Stop offset="0" stopColor="#F2EAFF" />
-            <Stop offset="1" stopColor={theme.bg} />
+            <Stop offset="0" stopColor={surfaceColor("#F2EAFF", dark)} />
+            <Stop offset="1" stopColor={surfaceColor(theme.bg, dark)} />
           </LinearGradient>
           <LinearGradient id="discoverWash" x1="0%" y1="0%" x2="0%" y2="100%">
-            <Stop offset="0" stopColor="#DDC4FF" stopOpacity={0.9} />
-            <Stop offset="1" stopColor="#EAE3F5" stopOpacity={0} />
+            <Stop offset="0" stopColor={surfaceColor("#DDC4FF", dark)} stopOpacity={0.9} />
+            <Stop offset="1" stopColor={surfaceColor("#EAE3F5", dark)} stopOpacity={0} />
           </LinearGradient>
           <LinearGradient
             id="discoverGlow"
@@ -264,11 +269,12 @@ function Pair({ cards }: { cards: Story[] }) {
   );
 }
 export default function Discover() {
+  const { dark, locale, palette, t } = usePreferences();
   const insets = useSafeAreaInsets();
   const { library } = useLibrary();
   const { cards, refresh } = useCards();
   const recommended = recommendCards(cards, library.interests, new Set(library.reads.map(({ id }) => id)), 7);
-  const today = new Date().toLocaleDateString("en-US", {
+  const today = new Date().toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     weekday: "long",
@@ -276,15 +282,15 @@ export default function Discover() {
   return (
     <View style={u.screen}>
       <PullRefreshScrollView
-        pullToRefresh={{ refresh, edgeColor: "#DFC8FF", indicatorTop: Math.max(insets.top, 12) }}
+        pullToRefresh={{ refresh, edgeColor: dark ? "#482F64" : "#DFC8FF", indicatorTop: Math.max(insets.top, 12) }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingTop: Math.max(44, insets.top) + 13,
           paddingHorizontal: 16,
           paddingBottom: 16,
-          backgroundColor: theme.bg,
           flexGrow: 1,
+          backgroundColor: palette.bg,
         }}
       >
         <DiscoverBackground />
@@ -293,18 +299,16 @@ export default function Discover() {
             <Txt serif size={15} tone="#8C70A6" style={{ fontStyle: "italic", letterSpacing: 0.3 }}>
               {today}
             </Txt>
-            <Txt serif size={31} line={36} accessibilityRole="header">
-              Hello, {library.displayName}
+            <Txt translate={false} serif size={31} line={36} accessibilityRole="header">
+              {t("Hello,")} {library.displayName}
             </Txt>
           </View>
           <Tap label="Profile" onPress={() => router.navigate("/profile")}>
-            <Image
-              source={portrait}
-              style={{ width: 52, height: 52, borderRadius: 26 }}
-            />
+            <UserAvatar size={52} />
           </Tap>
         </View>
         <HomeSearch />
+        <TopicRail />
         <Reflection />
         <View style={{ marginTop: 22, marginBottom: 12 }}>
           <View style={[u.row, { gap: 6 }]}>

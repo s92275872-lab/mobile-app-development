@@ -1,5 +1,6 @@
+import { ThemedPressable as Pressable, ThemedView as View } from "../settings/native";
 import { useState } from "react";
-import { Image, Pressable, View, useWindowDimensions } from "react-native";
+import { Image, useWindowDimensions } from "react-native";
 import { type Course, type Story, lessonsOf } from "../../data/explorations";
 import { useLibrary } from "../../state/library";
 import { courseLink } from "../learning/CourseCard";
@@ -40,7 +41,7 @@ export default function ArticleExplore({ course, next }: { course?: Course; next
       </View>
       <View style={{ flex: 3, minWidth: 0 }}>
         {active === "course" && course ? (
-          <Tap onPress={() => courseLink(course.id)} label={"Related course: " + course.title}
+          <Tap onPress={() => courseLink(course.id)} label={"Related course: " + course.title} expandTo={"/course/" + course.id}
             style={{ borderRadius: 14, overflow: "hidden", backgroundColor: "rgba(255,255,255,.65)" }}>
             <Image source={course.cover} accessibilityLabel={course.title}
               style={{ width: "100%", height: contentWidth / 1.45 }} />
@@ -54,7 +55,7 @@ export default function ArticleExplore({ course, next }: { course?: Course; next
             </View>
           </Tap>
         ) : next && (
-          <Tap onPress={() => openStory(next.id)} label={"Read next: " + next.title}
+          <Tap onPress={() => openStory(next.id)} label={"Read next: " + next.title} expandTo={"/article/" + next.id}
             style={{ borderRadius: 14, overflow: "hidden", backgroundColor: "rgba(255,255,255,.65)" }}>
             <Image source={next.image} accessibilityLabel={next.title}
               style={{ width: "100%", height: contentWidth / 1.45 }} />

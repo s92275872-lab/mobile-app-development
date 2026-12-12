@@ -63,6 +63,13 @@ export function openCardLibrary() {
 
   const seed = [...newCards, ...originals, ...legacy];
   importCards(seed);
+  const previousTopics = { paris: "history", jazz: "art", stars: "philosophy", forest: "psychology" };
+  const migrateTopic = database.prepare(
+    "UPDATE cards SET content = json_set(content, '$.domain', ?) WHERE id = ? AND json_extract(content, '$.domain') = ?",
+  );
+  for (const card of originals) {
+    if (previousTopics[card.id]) migrateTopic.run(card.domain, card.id, previousTopics[card.id]);
+  }
   return {
     list: () => select.all().map((row) => JSON.parse(row.content)),
     importSeed: () => importCards(seed, true),

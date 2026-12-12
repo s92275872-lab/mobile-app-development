@@ -1,7 +1,8 @@
+import { ThemedView as View, ThemedGradient as LinearGradient } from "../../features/settings/native";
 import { router, useLocalSearchParams } from "expo-router";
-import { Image, View, useWindowDimensions } from "react-native";
+import { Image, useWindowDimensions } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { LinearGradient } from "expo-linear-gradient";
+
 import { courseById, lessonsOf } from "../../data/explorations";
 import { useLibrary, toggleBookmark } from "../../state/library";
 import {

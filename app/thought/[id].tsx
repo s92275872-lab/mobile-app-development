@@ -1,6 +1,7 @@
+import { ThemedView as View } from "../../features/settings/native";
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { View, Share, Keyboard } from "react-native";
+import { Share, Keyboard } from "react-native";
 import { echo, useSourceTitle } from "../../features/notes/companion";
 import { useLibrary, type Thought } from "../../state/library";
 import {
@@ -73,11 +74,11 @@ export default function ThoughtPage() {
     <Page title="Journal entry">
       <View style={[u.card, u.pad]}>
         <Tag>{sourceTitle(t.source)}</Tag>
-        <Txt size={17} line={27}>
+        <Txt translate={false} size={17} line={27}>
           {t.text}
         </Txt>
         <Txt size={12} tone={theme.muted}>
-          {new Date(t.at).toLocaleString("en-US")}
+          {new Date(t.at).toLocaleString((library.uiLanguage === "zh" ? "zh-CN" : "en-US"))}
         </Txt>
         {t.source &&
           (cards.some((card) => card.id === t.source) ||
@@ -174,7 +175,7 @@ export default function ThoughtPage() {
                 {r.role === "companion" ? "Beyond AI" : "You"}
               </Txt>
               </View>
-              <Txt>{r.text}</Txt>
+              <Txt translate={false}>{r.text}</Txt>
             </View>
           ))}
           <Tap

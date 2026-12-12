@@ -10,10 +10,13 @@
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-image": "~58.0.19",
+    "expo-image-manipulator": "~58.0.16",
+    "expo-image-picker": "~58.0.10",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.35",
     "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
     "markdown-it": "^15.0.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -29,12 +32,12 @@
   },
   "scripts": {
     "start": "expo start",
-    "start:chat": "node --env-file-if-exists=server/.env.local server/index.mjs",
-    "import:cards": "node --env-file-if-exists=server/.env.local server/import-cards.mjs",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "start:chat": "node --env-file-if-exists=server/.env.local server/index.mjs",
+    "import:cards": "node --env-file-if-exists=server/.env.local server/import-cards.mjs"
   },
   "private": true
 }

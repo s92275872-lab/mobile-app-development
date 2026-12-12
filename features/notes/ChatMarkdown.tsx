@@ -1,7 +1,19 @@
 import { Fragment, memo, type ReactNode } from "react";
-import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, ScrollView, StyleSheet, Text as NativeText, type TextProps, View } from "react-native";
 import MarkdownIt from "markdown-it";
 import { theme } from "../discover/ui";
+import { usePreferences } from "../settings/Preferences";
+import { surfaceColor, textColor } from "../settings/palette";
+
+function Text({ style, ...props }: TextProps) {
+  const { dark } = usePreferences();
+  const flat = StyleSheet.flatten(style);
+  if (!dark || !flat) return <NativeText style={style} {...props} />;
+  return <NativeText style={[style, {
+    color: textColor(flat.color, dark),
+    backgroundColor: surfaceColor(flat.backgroundColor, dark),
+  }]} {...props} />;
+}
 
 const parser = new MarkdownIt({ html: false, breaks: true });
 type Token = ReturnType<typeof parser.parse>[number];

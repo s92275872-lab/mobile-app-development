@@ -71,7 +71,7 @@
     "title": "The Lost Generation",
     "heading": "Writing in postwar Paris",
     "tag": "LITERATURE",
-    "domain": "history",
+    "domain": "literature",
     "minutes": 6,
     "excerpt": "Writers who found their voice in post-war Paris cafes.",
     "paragraphs": [
@@ -93,7 +93,7 @@
     "title": "Jazz Origins",
     "heading": "Improvising together",
     "tag": "MUSIC",
-    "domain": "art",
+    "domain": "music",
     "minutes": 7,
     "excerpt": "Listen for the conversation between rhythm and improvisation.",
     "paragraphs": [
@@ -114,7 +114,7 @@
     "title": "Stardust",
     "heading": "The history inside everyday matter",
     "tag": "SCIENCE",
-    "domain": "philosophy",
+    "domain": "science",
     "minutes": 3,
     "excerpt": "Tracing the history of the elements around us.",
     "paragraphs": [
@@ -135,7 +135,7 @@
     "title": "Forest Bathing",
     "heading": "Practicing attention in the forest",
     "tag": "NATURE",
-    "domain": "psychology",
+    "domain": "nature",
     "minutes": 3,
     "excerpt": "The Japanese practice of Shinrin-yoku for mental clarity.",
     "paragraphs": [

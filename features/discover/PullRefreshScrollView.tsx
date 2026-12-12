@@ -4,6 +4,7 @@ import {
   ActivityIndicator, Platform, RefreshControl, ScrollView, StyleSheet, Text, View,
   type ScrollViewProps,
 } from "react-native";
+import { usePreferences } from "../settings/Preferences";
 
 const pullThreshold = 24;
 const minimumSpinnerMs = 500;
@@ -18,6 +19,8 @@ export type PullRefreshOptions = {
 type Props = ScrollViewProps & { pullToRefresh?: PullRefreshOptions };
 
 export default function PullRefreshScrollView({ pullToRefresh, ...props }: Props) {
+  const { dark, palette } = usePreferences();
+  const exposedColor = dark ? palette.bg : "#FFFFFF";
   const [pull, setPull] = useState(0);
   const [loading, setLoading] = useState(false);
   const dragActive = useRef(false);
@@ -45,11 +48,11 @@ export default function PullRefreshScrollView({ pullToRefresh, ...props }: Props
   // The gradient sits behind the transparent viewport and ends at the moving top edge.
   const gradientHeight = Math.ceil(pull);
   return (
-    <View style={styles.frame}>
+    <View style={[styles.frame, { backgroundColor: exposedColor }]}>
       {customPull && gradientHeight > 0 && (
         <LinearGradient
           pointerEvents="none"
-          colors={["#FFFFFF", pullToRefresh.edgeColor]}
+          colors={[exposedColor, pullToRefresh.edgeColor]}
           style={[styles.gradient, { height: gradientHeight + 1 }]}
         />
       )}
@@ -65,8 +68,8 @@ export default function PullRefreshScrollView({ pullToRefresh, ...props }: Props
           <RefreshControl
             refreshing={loading}
             onRefresh={startRefresh}
-            colors={[accent]}
-            progressBackgroundColor="#FFFFFF"
+            colors={[palette.accent]}
+            progressBackgroundColor={palette.surface}
           />
         )}
         onScrollBeginDrag={(event) => {
@@ -103,11 +106,13 @@ export default function PullRefreshScrollView({ pullToRefresh, ...props }: Props
             {
               top: (pullToRefresh.indicatorTop ?? 8) + (loading ? 0 : Math.min(pull * 0.15, 10)),
               opacity: loading ? 1 : Math.min(pull / pullThreshold, 1),
+              backgroundColor: palette.surface,
+              borderColor: palette.border,
             },
           ]}
         >
-          {loading ? <ActivityIndicator color={accent} size="small" /> : (
-            <Text style={styles.arrow}>
+          {loading ? <ActivityIndicator color={palette.accent} size="small" /> : (
+            <Text style={[styles.arrow, { color: palette.accent }]}>
               {pull >= pullThreshold ? "↑" : "↓"}
             </Text>
           )}
