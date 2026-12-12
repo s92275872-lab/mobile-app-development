@@ -1,7 +1,8 @@
 import { ThemedView as View } from "../settings/native";
 import { useState } from "react";
 
-import { courseById, storyById } from "../../data/explorations";
+import { courseById } from "../../data/explorations";
+import { useCards } from "../../state/cards";
 import { getArticle } from "../../data/catalog";
 import { useLibrary } from "../../state/library";
 import { Empty, Tap, Txt, theme, u } from "../discover/ui";
@@ -11,6 +12,7 @@ import HistoryCalendar from "./HistoryCalendar";
 import { dateFromDay, dayKey, dayInRange, historyEntries, selectHistoryDay, type DateRange } from "./history";
 
 export default function LearningHistory() {
+  const { cards } = useCards();
   const { library } = useLibrary();
   const entries = historyEntries(library.reads, library.courseReads, library.progress);
   const [selected, setSelected] = useState<DateRange | null>(() => {
@@ -67,7 +69,7 @@ export default function LearningHistory() {
           <CourseCard course={course} />
         </> : entry.kind === "article" ? <Tap style={[u.card, { padding: 16, gap: 12 }]}
           onPress={() => openStory(entry.id)} expandTo={"/article/" + entry.id}>
-          <Txt serif size={19}>{storyById(entry.id)?.title ?? getArticle(entry.id)?.title ?? "Reading history"}</Txt>
+          <Txt serif size={19}>{cards.find((card) => card.id === entry.id)?.title ?? getArticle(entry.id)?.title ?? "Reading history"}</Txt>
           <Txt size={11} tone={theme.muted}>Article · {time}</Txt>
         </Tap> : <Empty>This course is no longer available.</Empty>}
       </View>;

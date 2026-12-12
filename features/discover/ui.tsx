@@ -6,7 +6,8 @@ import { textColor } from "../settings/palette";
 import { themedStyle } from "../settings/native";
 import { router } from "expo-router";
 import { Image as FigmaImage } from "expo-image";
-import { Text, ScrollView, Platform, StyleSheet, type TextProps, type StyleProp, type ViewStyle, type TextInputProps } from "react-native";
+import PullRefreshScrollView, { type PullRefreshOptions } from "./PullRefreshScrollView";
+import { Text, Platform, StyleSheet, type TextProps, type StyleProp, type ViewStyle, type TextInputProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 export const theme = {
   bg: "#F4F1FA",
@@ -228,6 +229,7 @@ export function Page({
   right,
   stableScrollbar = false,
   scrollEnabled = true,
+  pullToRefresh,
   overlay,
   bottomSpace = 32,
 }: PropsWithChildren<{
@@ -237,6 +239,7 @@ export function Page({
   right?: ReactNode;
   stableScrollbar?: boolean;
   scrollEnabled?: boolean;
+  pullToRefresh?: PullRefreshOptions;
   overlay?: ReactNode;
   bottomSpace?: number;
 }>) {
@@ -252,13 +255,14 @@ export function Page({
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1 }}
       >
-        <ScrollView
+        <PullRefreshScrollView
+          pullToRefresh={pullToRefresh}
           scrollEnabled={scrollEnabled}
           style={Platform.OS === "web" && stableScrollbar
             ? ({ scrollbarGutter: "stable" } as ViewStyle & { scrollbarGutter: string })
             : undefined}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: 16, paddingBottom: bottomSpace, gap: 16 }}
+          contentContainerStyle={{ padding: 16, paddingBottom: bottomSpace, gap: 16, flexGrow: pullToRefresh ? 1 : undefined, backgroundColor: pullToRefresh?.edgeColor }}
         >
           <View style={u.between}>
             <View style={{ flex: 1, gap: 6 }}>
@@ -279,7 +283,7 @@ export function Page({
             {right}
           </View>
           {children}
-        </ScrollView>
+        </PullRefreshScrollView>
       </KeyboardAvoidingView>
       {overlay}
     </View></CardReveal>

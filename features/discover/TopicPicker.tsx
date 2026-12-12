@@ -8,7 +8,7 @@ import { Button, Field, Tap, Txt, u } from "./ui";
 import TopicChoices from "./TopicChoices";
 import { searchTopics } from "./search";
 
-export default function TopicPicker({ open, selected, counts, resultCount, onSelect, onClear, onClose }: {
+export default function TopicPicker({ open, selected, counts, resultCount, onSelect, onClear, onClose, onApply }: {
   open: boolean;
   selected: readonly string[];
   counts: ReadonlyMap<string, number>;
@@ -16,6 +16,7 @@ export default function TopicPicker({ open, selected, counts, resultCount, onSel
   onSelect: (id: string) => void;
   onClear: () => void;
   onClose: () => void;
+  onApply?: () => void;
 }) {
   const { palette, language } = usePreferences();
   const { height } = useWindowDimensions();
@@ -45,7 +46,9 @@ export default function TopicPicker({ open, selected, counts, resultCount, onSel
               <Txt size={25} tone={palette.muted}>×</Txt>
             </Tap>
           </View>
-          <Txt size={12} line={20} tone={palette.muted}>Select one or more topics, then close this window to read.</Txt>
+          <Txt size={12} line={20} tone={palette.muted}>{onApply
+            ? "Select topics, then apply them to your home recommendations."
+            : "Select one or more topics, then close this window to read."}</Txt>
           <Field value={query} onChangeText={setQuery} placeholder={focused ? "Find an interest" : ""} accessibilityLabel="Find an interest"
             onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} autoCapitalize="none" returnKeyType="search"
             style={{ outlineWidth: 0, borderColor: focused ? "#D5D5DC" : palette.border }} />
@@ -65,7 +68,9 @@ export default function TopicPicker({ open, selected, counts, resultCount, onSel
           ListEmptyComponent={<Txt size={13} line={22} tone={palette.muted}>No matching topics. Try another keyword.</Txt>} />
         <View style={{ padding: 18, paddingTop: 14, gap: 10, borderTopWidth: 1, borderTopColor: palette.border }}>
           <Txt size={11} tone={palette.muted} translate={false} accessibilityLiveRegion="polite">{language === "zh" ? `当前筛选匹配 ${resultCount} 篇文章` : `${resultCount} articles match your filters`}</Txt>
-          <Button onPress={close}>Done</Button>
+          <Button onPress={onApply ? () => { Keyboard.dismiss(); onApply(); } : close}>
+            {onApply ? "Apply topics" : "Done"}
+          </Button>
         </View>
       </View>
     </KeyboardAvoidingView>

@@ -1,7 +1,7 @@
 export type Photo = "library" | "history" | "philosophy" | "art" | "freedom" | "meal" | "building" | "avatar" | "author";
 
-import { topics as domains, topicName } from "./topics";
-export { topics as domains } from "./topics";
+import { topics as domains, topicName } from "./topics.ts";
+export { topics as domains } from "./topics.ts";
 export type Domain = string;
 export const domainName = topicName;
 

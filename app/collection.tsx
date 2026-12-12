@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Image, Keyboard } from "react-native";
 import { topics, getTopic } from "../data/topics";
 import { discoveryContent } from "../data/discovery";
+import { useCards } from "../state/cards";
 import { toggle, useLibrary } from "../state/library";
 import { Empty, Field, Page, Tap, Txt, u, Button } from "../features/discover/ui";
 import { openStory } from "../features/discover/StoryCard";
@@ -13,7 +14,6 @@ import TopicPicker from "../features/discover/TopicPicker";
 import { usePreferences } from "../features/settings/Preferences";
 import { SettingsIcon } from "../features/settings/SettingsRows";
 
-const counts = new Map(topics.map(topic => [topic.id, discoveryContent.filter(item => item.topicIds.includes(topic.id)).length]));
 export default function Collection() {
   const params = useLocalSearchParams<{ q?: string; topic?: string; browse?: string }>();
   const [q, setQ] = useState(params.q ?? "");
@@ -21,11 +21,14 @@ export default function Collection() {
   const [topicsOpen, setTopicsOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const { library } = useLibrary();
+  const { cards, refresh } = useCards();
+  const content = discoveryContent(cards);
+  const counts = new Map(topics.map(topic => [topic.id, content.filter(item => item.topicIds.includes(topic.id)).length]));
   const { palette, language } = usePreferences();
   useEffect(() => {
     setQ(params.q ?? ""); setSelected(params.topic ? [params.topic] : []); setTopicsOpen(false);
   }, [params.q, params.topic, params.browse]);
-  const items = searchContent(discoveryContent, q, selected).sort((a, b) =>
+  const items = searchContent(content, q, selected).sort((a, b) =>
     Number(b.topicIds.some(id => library.interests.includes(id))) - Number(a.topicIds.some(id => library.interests.includes(id))));
   const matching = searchTopics(q);
   const base = q.trim() && matching.length ? matching.slice(0, 6) : topics.slice(0, 6);
@@ -33,6 +36,7 @@ export default function Collection() {
   const visible = entryTopic && !base.some(topic => topic.id === entryTopic.id)
     ? [...base.slice(0, 5), entryTopic] : base;
   return <Page title="Explore" subtitle="Follow any question, subject or curiosity." stableScrollbar scrollEnabled={!topicsOpen}
+    pullToRefresh={{ refresh, edgeColor: palette.bg }}
     overlay={<TopicPicker open={topicsOpen} selected={selected} counts={counts} resultCount={items.length}
       onSelect={id => setSelected(old => toggle(old, id))} onClear={() => setSelected([])} onClose={() => setTopicsOpen(false)} />}>
     <Field value={q} onChangeText={setQ} placeholder={focused ? "Search any topic or keyword" : ""} accessibilityLabel="Search any topic or keyword"

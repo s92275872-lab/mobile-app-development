@@ -1,17 +1,22 @@
 import { articles } from "./catalog";
-import { stories } from "./explorations";
+import { stories, type Story } from "./explorations";
+import { getTopic } from "./topics";
 import type { SearchDocument } from "../features/discover/search";
 
 export interface DiscoveryArticle extends SearchDocument {
   format: "article";
   minutes: number;
-  image?: number;
+  image?: Story["image"];
 }
 const related: Record<string, readonly string[]> = {
   monet: ["history"], coffee: ["anthropology", "geography"], paris: ["history"], jazz: ["history"],
   forest: ["psychology"], room: ["architecture", "design"], belong: ["sociology"], fomo: ["sociology"],
   ritual: ["anthropology"], mind: ["psychology", "science"], campus: ["architecture"],
 };
+export function cardTopicIds(card: Pick<Story, "id" | "domain" | "tag">) {
+  const category = card.tag.toLowerCase();
+  return [...new Set([card.domain, ...(getTopic(category) ? [category] : []), ...(related[card.id] ?? [])])];
+}
 const keywords: Record<string, readonly string[]> = {
   monet: ["Monet", "impressionism", "painting", "garden", "莫奈", "印象派", "绘画", "花园"],
   existence: ["existentialism", "freedom", "choice", "存在主义", "自由", "选择"],
@@ -29,9 +34,9 @@ const keywords: Record<string, readonly string[]> = {
   painting: ["painting", "loneliness", "negative space", "绘画", "孤独", "留白"],
   campus: ["campus", "city", "architecture", "校园", "城市", "建筑"],
 };
-export const discoveryContent: readonly DiscoveryArticle[] = [
-  ...stories.map(item => ({ id: item.id, format: "article" as const, title: item.title, summary: `${item.heading}. ${item.excerpt}`,
-    topicIds: [item.domain, ...(related[item.id] ?? [])], keywords: [item.tag, ...(keywords[item.id] ?? [])], minutes: item.minutes, image: item.image })),
-  ...articles.filter(item => !stories.some(story => story.id === item.id)).map(item => ({ id: item.id, format: "article" as const, title: item.title,
+export const discoveryContent = (cards: readonly Story[] = stories): DiscoveryArticle[] => [
+  ...cards.map(item => ({ id: item.id, format: "article" as const, title: item.title, summary: `${item.heading}. ${item.excerpt}`,
+    topicIds: cardTopicIds(item), keywords: [item.tag, ...item.tags, ...(keywords[item.id] ?? [])], minutes: item.minutes, image: item.image })),
+  ...articles.filter(item => !cards.some(story => story.id === item.id)).map(item => ({ id: item.id, format: "article" as const, title: item.title,
     summary: item.body[0], topicIds: [item.domain, ...(related[item.id] ?? [])], keywords: [item.topic, ...item.keywords, ...(keywords[item.id] ?? [])], minutes: item.minutes })),
 ];

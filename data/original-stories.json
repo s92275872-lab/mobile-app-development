@@ -1,0 +1,154 @@
+[
+  {
+    "id": "monet",
+    "title": "Birth of Impressionism",
+    "heading": "A moment in Monet’s garden",
+    "tag": "ART",
+    "domain": "art",
+    "minutes": 5,
+    "excerpt": "How Monet captured shifting light during the Industrial Revolution.",
+    "paragraphs": [
+      "At the pond, do you notice the bridge first or its reflection? The arch barely moves, yet the water changes from moment to moment. Follow the edge where one color meets another.",
+      "Railways and photography changed how people saw the nineteenth-century city. Working outdoors, painters had minutes to catch the mist. Step back and separate brushstrokes begin to look like water.",
+      "Look at one cluster of lilies and name three shades of green. Your names reveal which differences caught your eye."
+    ],
+    "prompt": "Where did familiar surroundings surprise you with new light?",
+    "course": "looking",
+    "cover": "art",
+    "tags": [
+      "Monet",
+      "impressionism",
+      "painting",
+      "light"
+    ]
+  },
+  {
+    "id": "existence",
+    "title": "Existentialism",
+    "heading": "Becoming through choice",
+    "tag": "PHILOSOPHY",
+    "domain": "philosophy",
+    "minutes": 8,
+    "excerpt": "Freedom, responsibility and the choices of ordinary life.",
+    "paragraphs": [
+      "A free afternoon offers a book, a friend, or a few hours alone. What makes choosing hard is the wish that someone could tell us which one matters most.",
+      "Existentialism begins with the situation we actually inhabit. Our time and circumstances limit our options, yet small decisions still give our lives direction.",
+      "Remember a choice whose consequences you accepted. Describe the circumstances before giving the decision a name."
+    ],
+    "prompt": "Which small decision brought you closer to the person you want to be?",
+    "course": "self",
+    "cover": "philosophy",
+    "tags": [
+      "existentialism",
+      "freedom",
+      "responsibility"
+    ]
+  },
+  {
+    "id": "coffee",
+    "title": "A Coffee's Journey",
+    "heading": "How coffee entered city life",
+    "tag": "HISTORY",
+    "domain": "history",
+    "minutes": 4,
+    "excerpt": "Follow a familiar drink across ports and public spaces.",
+    "paragraphs": [
+      "Trace a cup backward through roasting, shipping, growing, and picking. A familiar taste depends on a network of people who rarely meet.",
+      "Cafés also gave city dwellers a place to linger. Look at the spacing between tables. Who can talk easily, and where can someone read alone?"
+    ],
+    "prompt": "Which detail would you put on a museum label for your favorite café?",
+    "course": "city",
+    "cover": "history",
+    "tags": [
+      "coffee",
+      "trade",
+      "cafés",
+      "urban life"
+    ]
+  },
+  {
+    "id": "paris",
+    "title": "The Lost Generation",
+    "heading": "Writing in postwar Paris",
+    "tag": "LITERATURE",
+    "domain": "literature",
+    "minutes": 6,
+    "excerpt": "Writers who found their voice in post-war Paris cafes.",
+    "paragraphs": [
+      "After the First World War, writers moved to Paris to work and live. A conversation in a bookshop or a phrase overheard in a café could become material for a novel.",
+      "Calling writers a generation can hide their differences. Notice where a writer lets a small gesture carry the weight of a whole explanation."
+    ],
+    "prompt": "Which gesture would a friend recognize immediately?",
+    "course": "city",
+    "cover": "literature",
+    "tags": [
+      "literature",
+      "Lost Generation",
+      "Paris",
+      "writing"
+    ]
+  },
+  {
+    "id": "jazz",
+    "title": "Jazz Origins",
+    "heading": "Improvising together",
+    "tag": "MUSIC",
+    "domain": "music",
+    "minutes": 7,
+    "excerpt": "Listen for the conversation between rhythm and improvisation.",
+    "paragraphs": [
+      "Follow the bass line and quietly tap the pulse. Once the pattern feels familiar, a pause in the melody becomes unmistakable.",
+      "Improvisation depends on listening. A player can pick up another musician’s phrase or leave room for an answer. Listen again, following a different instrument."
+    ],
+    "prompt": "Which pause made you anticipate the next note?",
+    "course": "looking",
+    "cover": "music",
+    "tags": [
+      "jazz",
+      "music",
+      "improvisation"
+    ]
+  },
+  {
+    "id": "stars",
+    "title": "Stardust",
+    "heading": "The history inside everyday matter",
+    "tag": "SCIENCE",
+    "domain": "science",
+    "minutes": 3,
+    "excerpt": "Tracing the history of the elements around us.",
+    "paragraphs": [
+      "Looking into the night sky also means looking back in time. The light reaching your eye has already made a long journey.",
+      "Many elements in familiar objects formed inside stars. Imagine your cup as one temporary shape in that long history. What happens to your sense of the ordinary?"
+    ],
+    "prompt": "Which everyday object makes you curious about its origins?",
+    "course": "self",
+    "cover": "science",
+    "tags": [
+      "astronomy",
+      "perspective",
+      "wonder"
+    ]
+  },
+  {
+    "id": "forest",
+    "title": "Forest Bathing",
+    "heading": "Practicing attention in the forest",
+    "tag": "NATURE",
+    "domain": "nature",
+    "minutes": 3,
+    "excerpt": "The Japanese practice of Shinrin-yoku for mental clarity.",
+    "paragraphs": [
+      "Slow your pace. Listen for the faintest distant sound, then feel where your foot meets the path. Following one sense can make a familiar trail feel layered.",
+      "Write one precise observation. Perhaps the wind turned the same leaf twice. Let the detail arrive before the explanation."
+    ],
+    "prompt": "Which sound would you stop to hear again?",
+    "course": "self",
+    "cover": "forest",
+    "tags": [
+      "nature",
+      "attention",
+      "everyday observation"
+    ]
+  }
+]

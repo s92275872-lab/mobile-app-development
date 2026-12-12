@@ -84,7 +84,8 @@ export default function SettingDetail() {
       <SettingsGroup title="Local data">
         {[
           ["Journal entries", library.thoughts.length],
-          ["Conversations", library.chat.length + library.thoughts.reduce((sum, entry) => sum + (entry.replies?.length ?? 0), 0)],
+          ["Conversations", library.chat.length + library.thoughts.reduce((sum, entry) => sum + (entry.replies?.length ?? 0), 0)
+            + Object.values(library.cardChats).reduce((sum, replies) => sum + replies.length, 0)],
           ["Reading marks", Object.values(library.annotations).reduce((sum, marks) => sum + marks.length, 0)],
         ].map(([label, count]) => <View key={label} style={[u.between, { padding: 17 }]}><Txt>{label}</Txt><Txt medium tone={palette.accent}>{count}</Txt></View>)}
       </SettingsGroup>
@@ -99,7 +100,7 @@ export default function SettingDetail() {
         ["How do I find past reading?", "Use the calendar in Read. You can select one day or a date range, then sort the results."],
         ["How do reading marks work?", "Tap the pen in an article or lesson, choose Highlight or Underline, then drag across words. Erase and Undo let you revise marks."],
         ["Does saving a journal start an AI chat?", "Saving only saves your journal. Open Chat about this entry when you want to discuss it."],
-        ["Is AI Chat connected to a real AI service?", "Not yet. Current replies are offline simulations; a backend AI service can be connected later."],
+        ["Is AI Chat connected to a real AI service?", "AI Chat uses DeepSeek for learning questions when the backend is online."],
       ].map(([question, answer]) => <View key={question} style={{ padding: 6, gap: 10 }}>
         <Txt medium>{question}</Txt><Txt size={13} line={23} tone={palette.muted}>{answer}</Txt>
       </View>)}

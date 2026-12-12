@@ -1,0 +1,209 @@
+[
+  {
+    "id": "austen-first-impressions",
+    "title": "When First Impressions Feel Like Facts",
+    "heading": "Read Jane Austen like a detective",
+    "tag": "LITERATURE",
+    "domain": "psychology",
+    "tags": ["Jane Austen", "narrative perspective", "first impressions"],
+    "cover": "literature",
+    "minutes": 2,
+    "excerpt": "What do we overlook when we trust a character’s first judgment?",
+    "paragraphs": [
+      "In Pride and Prejudice, Elizabeth Bennet has good reasons to find Mr. Darcy unpleasant. She hears him dismiss her at a dance. Later, Wickham tells her a story that fits her impression. Notice how easily a second piece of information feels like confirmation when it fits the first.",
+      "Darcy’s letter changes what Elizabeth and the reader have to work with. Austen gives us a chance to revisit the same people with different evidence. Try making two columns: what Elizabeth witnessed herself, and what she accepted from someone else. Which judgments can survive the distinction?"
+    ],
+    "prompt": "What fact would make you reconsider a first impression you felt sure about?",
+    "source": { "label": "Jane Austen · Pride and Prejudice", "url": "https://www.gutenberg.org/ebooks/1342" }
+  },
+  {
+    "id": "hamlet-play-within-play",
+    "title": "Can a Play Catch a Guilty King?",
+    "heading": "Hamlet stages an experiment",
+    "tag": "LITERATURE",
+    "domain": "philosophy",
+    "tags": ["Shakespeare", "theatre", "evidence"],
+    "cover": "literature",
+    "minutes": 2,
+    "excerpt": "Hamlet uses theatre to test a claim. What can a reaction actually prove?",
+    "paragraphs": [
+      "A ghost tells Hamlet that the king, Claudius, murdered Hamlet’s father. Hamlet arranges for a troupe to stage a poisoning that resembles the ghost’s account. While the court watches the actors, Hamlet watches Claudius.",
+      "Claudius stops the performance. Hamlet takes that reaction as evidence, but a reaction can have more than one cause. Later the audience hears Claudius speak about his guilt in private. Hamlet has to act without the access the audience has. Shakespeare turns that gap into a question about how we judge evidence."
+    ],
+    "prompt": "If you saw only the king’s reaction, what other explanations would you consider?",
+    "source": { "label": "William Shakespeare · Hamlet", "url": "https://www.gutenberg.org/ebooks/1122" }
+  },
+  {
+    "id": "alice-courtroom",
+    "title": "Alice and the Trial That Makes No Sense",
+    "heading": "What happens when rules follow power?",
+    "tag": "LITERATURE",
+    "domain": "philosophy",
+    "tags": ["Lewis Carroll", "satire", "fairness"],
+    "cover": "literature",
+    "minutes": 2,
+    "excerpt": "A stolen-tart trial turns familiar courtroom rituals upside down.",
+    "paragraphs": [
+      "The trial near the end of Alice’s Adventures in Wonderland has a judge, a jury, and witnesses. It looks like a process for deciding what happened. Then the Queen wants punishment decided before the verdict, and the King introduces a rule to remove Alice.",
+      "The joke works because the courtroom keeps the outward signs of fairness while discarding what makes them matter. Try imagining the scene with no crowns, wigs, or official titles. Which people could give a reason for their decisions, and which could only insist on being obeyed?"
+    ],
+    "prompt": "Which single rule would you change to make the trial fairer, and why?",
+    "source": { "label": "Lewis Carroll · Alice’s Adventures in Wonderland", "url": "https://www.gutenberg.org/ebooks/11" }
+  },
+  {
+    "id": "waldseemuller-map",
+    "title": "Who Gets to Name a Place?",
+    "heading": "Read a world map from 1507",
+    "tag": "HISTORY",
+    "domain": "history",
+    "tags": ["cartography", "place names", "exploration"],
+    "cover": "history",
+    "minutes": 2,
+    "excerpt": "A map records knowledge and reveals whose knowledge reaches the printer.",
+    "paragraphs": [
+      "In 1507, Martin Waldseemüller’s world map placed the name America on part of what is now South America. The label honored Amerigo Vespucci and reflected a change in how European mapmakers understood lands across the Atlantic.",
+      "The map helps us see how new reports changed European geography. It also lets us ask who could put a name into print and whose names were left off. Open the source map and compare the labels for places familiar to its makers with those for places they knew from secondhand accounts."
+    ],
+    "prompt": "What would you add to the map’s caption to explain whose point of view it represents?",
+    "source": { "label": "Library of Congress · Waldseemüller’s 1507 map", "url": "https://www.loc.gov/exhibits/exploring-the-early-americas/interactives/waldseemuller-maps/worldmap1507/index.html" }
+  },
+  {
+    "id": "gutenberg-moving-letters",
+    "title": "A Page Made of Movable Letters",
+    "heading": "What Gutenberg kept from the manuscript",
+    "tag": "HISTORY",
+    "domain": "history",
+    "tags": ["printing", "book history", "technology"],
+    "cover": "history",
+    "minutes": 2,
+    "excerpt": "A new method of making books kept much of the old look.",
+    "paragraphs": [
+      "Imagine storing every letter as a small reusable piece. Set the pieces into a page, print copies, then take them apart and use them again. That is the appeal of movable type. Gutenberg’s mid-fifteenth-century Bible is a landmark of printing in Western Europe; metal movable type had already been used in Korea.",
+      "Look at a page through the library’s exhibit. Its dense type still recalls a handwritten book, even though the letters were assembled for printing. Early printers could change how books were made while keeping a page that readers already recognized."
+    ],
+    "prompt": "What familiar feature do today’s ebooks keep from printed books, and why might readers value it?",
+    "source": { "label": "Library of Congress · The Gutenberg Bible", "url": "https://www.loc.gov/exhibits/bibles/interactives/gutenberg/index.html" }
+  },
+  {
+    "id": "suffrage-parade-program",
+    "title": "A Parade Designed to Be Seen",
+    "heading": "A program from the 1913 suffrage procession",
+    "tag": "HISTORY",
+    "domain": "history",
+    "tags": ["suffrage", "public space", "visual persuasion"],
+    "cover": "history",
+    "minutes": 2,
+    "excerpt": "What can a procession communicate before anyone gives a speech?",
+    "paragraphs": [
+      "On March 3, 1913, a women’s suffrage procession took place in Washington, D.C. Its printed program is a record of how organizers wanted the event to be seen. The cover shows a rider with a banner, giving the viewer a clear image to remember.",
+      "A program helps a crowd follow an event. It can also make a political demand visible through images, costumes, and route. Read the program as a designed object: which details tell you what is happening, and which try to persuade you that it matters?"
+    ],
+    "prompt": "What can you learn from the official program, and whose firsthand account would you look for next?",
+    "source": { "label": "Library of Congress · Official procession program", "url": "https://www.loc.gov/static/classroom-materials/womens-suffrage/documents/procession.pdf" }
+  },
+  {
+    "id": "hokusai-wave-perspective",
+    "title": "The Smallest Mountain in the Great Wave",
+    "heading": "How Hokusai makes distance visible",
+    "tag": "ART",
+    "domain": "art",
+    "tags": ["Hokusai", "woodblock print", "perspective", "Japan"],
+    "cover": "art",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/as/web-large/DP141042.jpg",
+    "minutes": 2,
+    "excerpt": "Find Mount Fuji in a print whose biggest shape is made of water.",
+    "paragraphs": [
+      "Your eye may go straight to the curling wave. Now look low in the scene for a small triangle. That is Mount Fuji, and its size tells you it is far away. The wave seems enormous in part because Hokusai gives us a mountain to compare it with.",
+      "Notice how the crest points toward the boats while Fuji’s triangle stays still. A woodblock print can suggest both sudden motion and deep distance on a flat sheet. Try following the image from the mountain outward; it makes the wave feel like an interruption."
+    ],
+    "prompt": "What changes about the scene if you cover Mount Fuji with your finger?",
+    "source": { "label": "The Met · Under the Wave off Kanagawa · image CC0", "url": "https://www.metmuseum.org/art/collection/search/39799" }
+  },
+  {
+    "id": "vangogh-moving-landscape",
+    "title": "How Can a Still Landscape Move?",
+    "heading": "Follow Van Gogh’s brush marks",
+    "tag": "ART",
+    "domain": "art",
+    "tags": ["Van Gogh", "painting", "brushwork"],
+    "cover": "art",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-42549-001.jpg",
+    "minutes": 2,
+    "excerpt": "Look at the direction of the paint in the wheat, hills, and sky.",
+    "paragraphs": [
+      "In Wheat Field with Cypresses, painted in 1889, the cypress rises almost vertically. The hills and clouds move in slower curves, and short strokes give the wheat a different rhythm. Your eye moves from one type of mark to another even though the canvas is still.",
+      "Van Gogh painted this landscape while in Saint-Rémy and later made studio versions. A useful way to look is to trace one direction at a time. Which line seems to hold the whole composition together when the sky and field are both in motion?"
+    ],
+    "prompt": "If you could use only three strokes to describe the painting, where would they go?",
+    "source": { "label": "The Met · Wheat Field with Cypresses · image CC0", "url": "https://www.metmuseum.org/art/collection/search/436535" }
+  },
+  {
+    "id": "egyptian-hippo-faience",
+    "title": "Why Paint Lotuses on a Hippopotamus?",
+    "heading": "A small Egyptian figure carries a river with it",
+    "tag": "ART",
+    "domain": "art",
+    "tags": ["ancient Egypt", "faience", "symbolism"],
+    "cover": "art",
+    "imageUrl": "https://images.metmuseum.org/CRDImages/eg/web-large/DP248993.jpg",
+    "minutes": 2,
+    "excerpt": "The blue hippo’s decoration gives clues about its setting and meaning.",
+    "paragraphs": [
+      "The Met’s little hippo was made in ancient Egypt from faience, a glazed material that here gives it a bright blue surface. Lotus flowers and buds stretch across its body, bringing the plants of its watery habitat into the shape of the animal.",
+      "The museum connects the lotus with rebirth and notes that real hippos could also be dangerous. The figure offers room for both ideas. Imagine seeing it without a label: what does its material, color, and decoration suggest before you learn how it was used?"
+    ],
+    "prompt": "Which detail tells you the most about the animal’s world: the color, the plants, or its shape?",
+    "source": { "label": "The Met · Hippopotamus (William) · image CC0", "url": "https://www.metmuseum.org/art/collection/search/544227" }
+  },
+  {
+    "id": "plato-cave-shadows",
+    "title": "When Shadows Are All You Know",
+    "heading": "Plato’s cave and the limits of what we see",
+    "tag": "PHILOSOPHY",
+    "domain": "philosophy",
+    "tags": ["Plato", "knowledge", "education"],
+    "cover": "philosophy",
+    "minutes": 2,
+    "excerpt": "A shared view of the world can be coherent and still incomplete.",
+    "paragraphs": [
+      "In Plato’s Republic, prisoners have spent their lives facing a wall. People and objects move behind them, and a fire casts shadows in front of them. The prisoners can talk about the shapes and even predict which will come next. They have no reason yet to suspect how the shapes are made.",
+      "When a prisoner leaves, the wider world takes time to become visible. The story gives education a physical feeling: turning around, adjusting to light, and revising an account you once trusted. Think of a time when you gained access to evidence you could not see before."
+    ],
+    "prompt": "What could the prisoner say on returning that would help the others examine their own evidence?",
+    "source": { "label": "Stanford Encyclopedia of Philosophy · Plato’s Myths", "url": "https://plato.stanford.edu/entries/plato-myths/" }
+  },
+  {
+    "id": "aristotle-practicing-courage",
+    "title": "Can You Practice Being Courageous?",
+    "heading": "Aristotle on building character through action",
+    "tag": "PHILOSOPHY",
+    "domain": "philosophy",
+    "tags": ["Aristotle", "ethics", "habits", "courage"],
+    "cover": "philosophy",
+    "minutes": 2,
+    "excerpt": "Courage can mean learning to notice when a risk is worth taking.",
+    "paragraphs": [
+      "Aristotle connects virtues with habits developed through practice. Knowing what courage means can help, but character develops through how we act in particular situations and what we learn from those choices.",
+      "Consider a student who notices a mistake in a group presentation. Speaking up has a cost, and so does silence. Courage does not prescribe the same reaction every time. It involves judging what is at stake, who could be helped, and how to act without making the situation worse."
+    ],
+    "prompt": "What small action might help someone practice courage before a larger decision arrives?",
+    "source": { "label": "Stanford Encyclopedia of Philosophy · Aristotle’s Ethics", "url": "https://plato.stanford.edu/entries/aristotle-ethics/" }
+  },
+  {
+    "id": "zhuangzi-butterfly",
+    "title": "Who Was Dreaming the Butterfly?",
+    "heading": "Zhuangzi and the feeling of being sure",
+    "tag": "PHILOSOPHY",
+    "domain": "philosophy",
+    "tags": ["Zhuangzi", "Daoism", "perspective", "dreams"],
+    "cover": "philosophy",
+    "minutes": 2,
+    "excerpt": "A short dream makes a long question out of a change in perspective.",
+    "paragraphs": [
+      "Zhuangzi dreams he is a butterfly. While dreaming, life as a butterfly feels natural. When he wakes, it seems clear that he is Zhuangzi. The story asks which point of view can settle who dreamed whom.",
+      "One way to read the story is to pay attention to the change between viewpoints. Each feels convincing from the inside. Try applying that thought to a disagreement: what seems obvious from one position, and what becomes visible only after you move?"
+    ],
+    "prompt": "Think of a disagreement you know well. What new evidence would help both sides see it differently?",
+    "source": { "label": "Stanford Encyclopedia of Philosophy · Zhuangzi", "url": "https://plato.stanford.edu/entries/zhuangzi/" }
+  }
+]

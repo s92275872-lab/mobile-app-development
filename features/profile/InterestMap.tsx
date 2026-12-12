@@ -6,20 +6,21 @@ import { discoveryContent } from "../../data/discovery";
 import TopicChoices from "../discover/TopicChoices";
 import { courses } from "../../data/explorations";
 import { useLibrary } from "../../state/library";
+import { useCards } from "../../state/cards";
 import { ThemedView as View } from "../settings/native";
 import { usePreferences } from "../settings/Preferences";
 import { Tap, Txt, u, Button } from "../discover/ui";
 import { buildInterestMap, contentTopic, cloudTopics, type InterestContent, type InterestTopic } from "./interestModel";
 
-const catalog: InterestContent[] = [
-  ...discoveryContent.map(item => ({ id: item.id, title: item.title, kind: "article" as const, topic: item.topicIds[0], relatedTopics: item.topicIds.slice(1) })),
-  ...courses.map(item => ({ id: item.id, title: item.title, kind: "course" as const, topic: contentTopic(undefined, item.domain)! })),
-];
-
 export default function InterestMap() {
   const { library } = useLibrary();
+  const { cards } = useCards();
   const { palette, dark, language, t } = usePreferences();
-  const map = useMemo(() => buildInterestMap(library, catalog), [library.interests, library.reads, library.courseReads, library.progress, library.bookmarks]);
+  const catalog = useMemo<InterestContent[]>(() => [
+    ...discoveryContent(cards).map(item => ({ id: item.id, title: item.title, kind: "article" as const, topic: item.topicIds[0], relatedTopics: item.topicIds.slice(1) })),
+    ...courses.map(item => ({ id: item.id, title: item.title, kind: "course" as const, topic: contentTopic(undefined, item.domain)! })),
+  ], [cards]);
+  const map = useMemo(() => buildInterestMap(library, catalog), [catalog, library.interests, library.reads, library.courseReads, library.progress, library.bookmarks]);
   const [selected, setSelected] = useState<InterestTopic | null>(null);
   const [explaining, setExplaining] = useState(false);
   const [allDirections, setAllDirections] = useState(false);

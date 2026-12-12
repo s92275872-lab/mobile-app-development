@@ -1,9 +1,9 @@
 import { ThemedView as View } from "../settings/native";
 import { router } from "expo-router";
 
+import { useCards } from "../../state/cards";
 import { getArticle } from "../../data/catalog";
 import {
-  storyById,
   courseById,
   quote,
   quoteAuthor,
@@ -14,6 +14,7 @@ import { openStory } from "../discover/StoryCard";
 import { courseLink } from "./CourseCard";
 export { default as History } from "./LearningHistory";
 export function Saved() {
+  const { cards } = useCards();
   const { library, update } = useLibrary();
   if (!library.bookmarks.length)
     return (
@@ -26,7 +27,7 @@ export function Saved() {
       {library.bookmarks.map((entry) => {
         const id = entry.id,
           c = id.startsWith("course:") ? courseById(id.slice(7)) : undefined;
-        const label = c?.title ?? storyById(id)?.title ?? getArticle(id)?.title;
+        const label = c?.title ?? cards.find((card) => card.id === id)?.title ?? getArticle(id)?.title;
         return (
           <View key={id} style={[u.card, u.pad]}>
             {id === "reflection" ? (

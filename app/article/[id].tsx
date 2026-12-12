@@ -1,10 +1,14 @@
 import { ThemedKeyboardAvoidingView as KeyboardAvoidingView, ThemedPressable as Pressable, ThemedView as View } from "../../features/settings/native";
 import { useLocalSearchParams } from "expo-router";
-import { Image, Keyboard, Platform, ScrollView, useWindowDimensions } from "react-native";
+import { Keyboard, Linking, Platform, ScrollView, useWindowDimensions } from "react-native";
 import { useEffect, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
-import { storyById, stories, courseById } from "../../data/explorations";
+import { courseById } from "../../data/explorations";
+import { useCards } from "../../state/cards";
+import { StoryArtwork } from "../../features/discover/StoryCard";
+import ContextChat from "../../features/notes/ContextChat";
+import { maxStudyContextLength } from "../../features/notes/studyChat";
 import { getArticle } from "../../data/catalog";
 import { useLibrary, toggleBookmark } from "../../state/library";
 import { back, Empty, Page, Tap, Txt, u, theme } from "../../features/discover/ui";
@@ -18,6 +22,7 @@ const sections = [
   { id: "read", title: "Read", label: "Read article" },
   { id: "journal", title: "Journal", label: "Write journal" },
   { id: "explore", title: "Explore", label: "Explore more" },
+  { id: "discuss", title: "Discuss", label: "Discuss this card with AI" },
 ] as const;
 
 export default function Article() {
@@ -27,7 +32,8 @@ export default function Article() {
   const { width } = useWindowDimensions();
   const [section, setSection] = useState<(typeof sections)[number]["id"]>("read");
   useEffect(() => { setSection("read"); }, [id]);
-  const s = storyById(id), legacy = getArticle(id);
+  const { cards, refreshing } = useCards();
+  const s = cards.find((card) => card.id === id), legacy = getArticle(id);
   const title = s?.heading ?? legacy?.title;
   const paragraphs = s?.paragraphs ?? legacy?.body ?? [];
   const reader = useReadingAnnotations("article:" + id, paragraphs);
@@ -39,11 +45,11 @@ export default function Article() {
       reads: recordDailyRead(old.reads, id, Date.now()),
     }));
   }, [id, title, update]);
-  if (!title) return <Page title="Article"><Empty>This article is unavailable.</Empty></Page>;
+  if (!title) return <Page title="Article"><Empty>{refreshing ? "Loading article…" : "This article is unavailable."}</Empty></Page>;
 
   const saved = library.bookmarks.some((x) => x.id === id);
-  const course = s ? courseById(s.course) : undefined;
-  const next = s ? stories.find((t) => t.id !== id && t.course === s.course) : undefined;
+  const course = s?.course ? courseById(s.course) : undefined;
+  const next = s && cards.find((t) => t.id !== id && (s.course ? t.course === s.course : t.domain === s.domain));
   const prompt = s?.prompt ?? legacy?.question;
   const mediaInset = 36;
   const mediaWidth = Math.min(width, 560) - mediaInset * 2;
@@ -90,13 +96,22 @@ export default function Article() {
           </View>
         </View>
         {s && <View style={{ marginHorizontal: mediaInset, borderRadius: 12, overflow: "hidden", marginBottom: 30 }}>
-          <Image source={s.image} accessibilityLabel={s.heading}
+          <StoryArtwork item={s} accessibilityLabel={s.heading} contentFit={s.imageUrl ? "contain" : "cover"}
             style={{ width: "100%", height: mediaWidth / 1.65 }} />
         </View>}
         <View style={{ paddingHorizontal: 24 }}>
           <AnnotatedText key={id} paragraphs={paragraphs} controller={reader} onDrawingChange={setDrawing}
             textStyle={(index) => ({ serif: index === 0, size: (index === 0 ? 22 : 16) * library.readingScale,
               line: Math.ceil((index === 0 ? 32 : 30) * library.readingScale) })} />
+        </View>
+        <View style={{ paddingHorizontal: 24, gap: 12, marginTop: 16 }}>
+          {prompt && <View style={[u.card, u.pad]}><Txt medium>Reflect</Txt><Txt translate={false}>{prompt}</Txt></View>}
+          {s?.source && <Tap label={s.source.label} onPress={() => { void Linking.openURL(s.source!.url).catch(() => {}); }}>
+            <Txt translate={false} size={12} tone={theme.accent}>{s.source.label} ↗</Txt>
+          </Tap>}
+          <Tap onPress={() => setSection("discuss")} style={[u.card, u.pad, { backgroundColor: theme.chip }]}>
+            <Txt medium tone={theme.deep}>Discuss this card with AI</Txt>
+          </Tap>
         </View>
       </ScrollView>
       <ScrollView key={id + ":journal"} showsVerticalScrollIndicator={false}
@@ -109,6 +124,25 @@ export default function Article() {
         style={{ flex: 1, display: section === "explore" ? "flex" : "none" }}
         contentContainerStyle={{ paddingTop: 28, paddingBottom: Math.max(bottom, 24) + 24 }}>
         <ArticleExplore key={id} course={course} next={next} />
+      </ScrollView>
+      <ScrollView key={id + ":discuss"} showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        style={{ flex: 1, display: section === "discuss" ? "flex" : "none" }}
+        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 28, paddingBottom: Math.max(bottom, 24) + 24, gap: 12 }}>
+        <Txt serif size={23}>Discuss this card with AI</Txt>
+        <ContextChat
+          threadKey={`card:${id}`}
+          context={{
+            kind: "card", id,
+            title: (s?.title ?? title).slice(0, 300),
+            body: paragraphs.join("\n\n").slice(0, maxStudyContextLength),
+          }}
+          replies={library.cardChats[id] ?? []}
+          onReply={(messages) => update((old) => ({
+            ...old,
+            cardChats: { ...old.cardChats, [id]: [...(old.cardChats[id] ?? []), ...messages] },
+          }))}
+        />
       </ScrollView>
       {section === "read" && <ReadingTools controller={reader} />}
     </KeyboardAvoidingView></CardReveal>
