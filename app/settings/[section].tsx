@@ -84,7 +84,8 @@ export default function SettingDetail() {
       <SettingsGroup title="Local data">
         {[
           ["Journal entries", library.thoughts.length],
-          ["Conversations", library.chat.length + library.thoughts.reduce((sum, entry) => sum + (entry.replies?.length ?? 0), 0)],
+          ["Conversations", library.chat.length + library.thoughts.reduce((sum, entry) => sum + (entry.replies?.length ?? 0), 0)
+            + Object.values(library.cardChats).reduce((sum, replies) => sum + replies.length, 0)],
           ["Reading marks", Object.values(library.annotations).reduce((sum, marks) => sum + marks.length, 0)],
         ].map(([label, count]) => <View key={label} style={[u.between, { padding: 17 }]}><Txt>{label}</Txt><Txt medium tone={palette.accent}>{count}</Txt></View>)}
       </SettingsGroup>

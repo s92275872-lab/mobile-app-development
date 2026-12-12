@@ -45,6 +45,7 @@ export function openCardLibrary() {
       published = excluded.published, position = excluded.position
   `);
   const select = database.prepare("SELECT content FROM cards WHERE published = 1 ORDER BY position, id");
+  const selectById = database.prepare("SELECT content FROM cards WHERE id = ? AND published = 1");
 
   function importCards(cards, replace = false) {
     const statement = replace ? update : insert;
@@ -72,6 +73,10 @@ export function openCardLibrary() {
   }
   return {
     list: () => select.all().map((row) => JSON.parse(row.content)),
+    find(id) {
+      const row = selectById.get(id);
+      return row && JSON.parse(row.content);
+    },
     importSeed: () => importCards(seed, true),
     close: () => database.close(),
   };

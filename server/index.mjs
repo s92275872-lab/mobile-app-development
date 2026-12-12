@@ -6,7 +6,8 @@ const cards = openCardLibrary();
 const apiKey = process.env.DEEPSEEK_API_KEY?.trim();
 const port = Number(process.env.STUDY_CHAT_PORT ?? 8787);
 const host = process.env.STUDY_CHAT_HOST ?? "127.0.0.1";
-const bodyLimit = 64 * 1024;
+const bodyLimit = 160 * 1024;
+const contextLimit = 16_000;
 const requestLimit = 30;
 let requestCount = 0;
 let activeRequests = 0;
@@ -31,10 +32,10 @@ async function readMessages(request) {
     }
     chunks.push(chunk);
   }
-  const { messages } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  const { messages, context } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
   if (!Array.isArray(messages) || messages.length < 1 || messages.length > 9 ||
       messages.length % 2 === 0) throw new Error("Invalid conversation");
-  return messages.map((message, index) => {
+  const conversation = messages.map((message, index) => {
     const role = index % 2 === 0 ? "user" : "assistant";
     if (message?.role !== role || typeof message.content !== "string" ||
         !message.content.trim() || message.content.length > 2000) {
@@ -42,6 +43,40 @@ async function readMessages(request) {
     }
     return { role, content: message.content.trim() };
   });
+  if (context === undefined) return { messages: conversation };
+  const isId = (id) => typeof id === "string" && /^[a-z0-9-]{1,100}$/i.test(id);
+  if (context?.kind === "card" && isId(context.id)) {
+    if (context.title === undefined && context.body === undefined) {
+      return { messages: conversation, context: { kind: "card", id: context.id } };
+    }
+    if (typeof context.title === "string" && context.title.trim() && context.title.length <= 300 &&
+        typeof context.body === "string" && context.body.trim() && context.body.length <= contextLimit) {
+      return { messages: conversation, context: {
+        kind: "card", id: context.id, title: context.title.trim(), body: context.body.trim(),
+      } };
+    }
+  }
+  if (context?.kind === "journal" && typeof context.entry === "string" &&
+      context.entry.trim() && context.entry.length <= contextLimit &&
+      (context.sourceId === undefined || isId(context.sourceId))) {
+    return { messages: conversation, context: {
+      kind: "journal", entry: context.entry.trim(), sourceId: context.sourceId,
+    } };
+  }
+  throw new Error("Invalid discussion context");
+}
+
+function discussionReference(context) {
+  if (!context) return undefined;
+  const id = context.kind === "card" ? context.id : context.sourceId;
+  const card = id && cards.find(id);
+  const title = context.kind === "card" ? context.title ?? card?.title : card?.title;
+  const body = (context.kind === "card" ? context.body : undefined)
+    ?? card?.paragraphs.join("\n\n").slice(0, contextLimit);
+  const reading = title && body ? { title, body } : undefined;
+  return context.kind === "journal"
+    ? { kind: "journal", entry: context.entry, reading }
+    : reading && { kind: "card", reading };
 }
 
 const server = createServer({ requestTimeout: 30_000 }, async (request, response) => {
@@ -79,11 +114,15 @@ const server = createServer({ requestTimeout: 30_000 }, async (request, response
     return respond(response, 415, { error: "Send a JSON request." });
   }
 
-  let messages;
+  let discussion;
   try {
-    messages = await readMessages(request);
+    discussion = await readMessages(request);
   } catch {
     return respond(response, 400, { error: "The conversation is invalid or too long." });
+  }
+  const reference = discussionReference(discussion.context);
+  if (discussion.context?.kind === "card" && !reference) {
+    return respond(response, 404, { error: "This card is unavailable for discussion." });
   }
   if (!apiKey) return respond(response, 503, { error: "Beyond AI hasn't been configured yet." });
   if (requestCount >= requestLimit || activeRequests >= 3) {
@@ -93,7 +132,7 @@ const server = createServer({ requestTimeout: 30_000 }, async (request, response
   requestCount++;
   activeRequests++;
   try {
-    respond(response, 200, await answerStudyQuestion(messages, apiKey));
+    respond(response, 200, await answerStudyQuestion(discussion.messages, apiKey, fetch, reference));
   } catch (error) {
     // Upstream response bodies and credentials never reach the app or logs.
     if (error?.name === "TimeoutError") {

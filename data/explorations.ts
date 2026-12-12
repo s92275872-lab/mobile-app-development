@@ -34,8 +34,12 @@ const covers: Record<string, number> = {
   science: require("../assets/discover/science.png"),
 };
 
+export function storyCover(cover: string, domain: string) {
+  return covers[cover] ?? covers[domain] ?? covers.literature;
+}
+
 export function withStoryImage(card: CardRecord): Story {
-  const fallbackImage = covers[card.cover] ?? covers[card.domain] ?? covers.literature;
+  const fallbackImage = storyCover(card.cover, card.domain);
   const image = card.imageUrl?.startsWith("https://")
     ? { uri: card.imageUrl }
     : fallbackImage;

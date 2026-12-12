@@ -1,13 +1,14 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import {
-  ActivityIndicator, Platform, RefreshControl, ScrollView, StyleSheet, Text, View,
-  type ScrollViewProps,
+  ActivityIndicator, Animated, Platform, RefreshControl, ScrollView, StyleSheet, Text, View,
+  type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewProps,
 } from "react-native";
 import { usePreferences } from "../settings/Preferences";
 
 const pullThreshold = 24;
 const minimumSpinnerMs = 500;
+const gradientDepth = 100;
 const accent = "#7556B5";
 
 export type PullRefreshOptions = {
@@ -23,10 +24,30 @@ export default function PullRefreshScrollView({ pullToRefresh, ...props }: Props
   const exposedColor = dark ? palette.bg : "#FFFFFF";
   const [pull, setPull] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [scrollY] = useState(() => new Animated.Value(0));
   const dragActive = useRef(false);
   const lastPull = useRef(0);
   const loadingRef = useRef(false);
   const customPull = Platform.OS === "ios";
+  const gradientY = useMemo(() => scrollY.interpolate({
+    inputRange: [-1, 0],
+    outputRange: [1, 0],
+    extrapolateLeft: "extend",
+    extrapolateRight: "clamp",
+  }), [scrollY]);
+  const { onScroll } = props;
+  const trackPull = useMemo(() => customPull ? Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    {
+      useNativeDriver: true,
+      listener: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        const distance = Math.max(0, -event.nativeEvent.contentOffset.y);
+        if (dragActive.current) lastPull.current = distance;
+        setPull(distance);
+        onScroll?.(event);
+      },
+    },
+  ) : onScroll, [customPull, onScroll, scrollY]);
 
   async function startRefresh() {
     if (!pullToRefresh || loadingRef.current) return;
@@ -45,18 +66,21 @@ export default function PullRefreshScrollView({ pullToRefresh, ...props }: Props
 
   if (!pullToRefresh) return <ScrollView {...props} />;
 
-  // The gradient sits behind the transparent viewport and ends at the moving top edge.
-  const gradientHeight = Math.ceil(pull);
   return (
     <View style={[styles.frame, { backgroundColor: exposedColor }]}>
-      {customPull && gradientHeight > 0 && (
-        <LinearGradient
+      {customPull && (
+        <Animated.View
           pointerEvents="none"
-          colors={[exposedColor, pullToRefresh.edgeColor]}
-          style={[styles.gradient, { height: gradientHeight + 1 }]}
-        />
+          style={[styles.gradient, { transform: [{ translateY: gradientY }] }]}
+        >
+          <LinearGradient
+            colors={[exposedColor, pullToRefresh.edgeColor, pullToRefresh.edgeColor]}
+            locations={[0, 0.98, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+        </Animated.View>
       )}
-      <ScrollView
+      <Animated.ScrollView
         {...props}
         style={[styles.scroll, props.style]}
         contentInsetAdjustmentBehavior="never"
@@ -77,14 +101,7 @@ export default function PullRefreshScrollView({ pullToRefresh, ...props }: Props
           lastPull.current = 0;
           props.onScrollBeginDrag?.(event);
         }}
-        onScroll={(event) => {
-          if (customPull) {
-            const distance = Math.max(0, -event.nativeEvent.contentOffset.y);
-            if (dragActive.current) lastPull.current = distance;
-            setPull(distance);
-          }
-          props.onScroll?.(event);
-        }}
+        onScroll={trackPull}
         onScrollEndDrag={(event) => {
           if (customPull && dragActive.current) {
             const distance = Math.max(lastPull.current, -event.nativeEvent.contentOffset.y);
@@ -124,7 +141,8 @@ export default function PullRefreshScrollView({ pullToRefresh, ...props }: Props
 
 const styles = StyleSheet.create({
   frame: { flex: 1, backgroundColor: "#FFFFFF" },
-  gradient: { position: "absolute", top: 0, left: 0, right: 0 },
+  // A small overlap keeps the seam covered even when the scroll offset is fractional.
+  gradient: { position: "absolute", top: -gradientDepth, height: gradientDepth + 2, left: 0, right: 0 },
   scroll: { flex: 1 },
   indicator: {
     position: "absolute",

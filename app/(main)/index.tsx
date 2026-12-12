@@ -1,4 +1,7 @@
 import TopicRail from "../../features/discover/TopicRail";
+import TopicPicker from "../../features/discover/TopicPicker";
+import { cardTopicIds } from "../../data/discovery";
+import { getTopic, topics } from "../../data/topics";
 import { UserAvatar } from "../../features/settings/Avatar";
 import { usePreferences } from "../../features/settings/Preferences";
 import { surfaceColor } from "../../features/settings/palette";
@@ -9,18 +12,22 @@ import PullRefreshScrollView from "../../features/discover/PullRefreshScrollView
 import { recommendCards, useCards } from "../../state/cards";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { quote, quoteAuthor, type Story } from "../../data/explorations";
-import { useLibrary, toggleBookmark } from "../../state/library";
+import { useLibrary, toggle, toggleBookmark } from "../../state/library";
 import Svg, {
   Circle,
   Defs,
   Ellipse,
   LinearGradient,
+  Mask,
   Path,
   Rect,
   Stop,
 } from "react-native-svg";
-import { Picture, Tap, Txt, theme, u } from "../../features/discover/ui";
+import { Empty, Picture, Tap, Txt, theme, u } from "../../features/discover/ui";
 import StoryCard from "../../features/discover/StoryCard";
+
+const discoverEdge = (dark: boolean) => dark ? "#482F64" : "#DFC8FF";
+
 function DiscoverBackground() {
   const { dark } = usePreferences();
   // Scale the entire Figma artboard horizontally so both gradient layers reach the edge.
@@ -49,9 +56,17 @@ function DiscoverBackground() {
             <Stop offset="1" stopColor={surfaceColor(theme.bg, dark)} />
           </LinearGradient>
           <LinearGradient id="discoverWash" x1="0%" y1="0%" x2="0%" y2="100%">
-            <Stop offset="0" stopColor={surfaceColor("#DDC4FF", dark)} stopOpacity={0.9} />
+            <Stop offset="0" stopColor={discoverEdge(dark)} />
             <Stop offset="1" stopColor={surfaceColor("#EAE3F5", dark)} stopOpacity={0} />
           </LinearGradient>
+          <LinearGradient id="discoverGlowTop" x1="0%" y1="0%" x2="0%" y2="100%">
+            <Stop offset="0" stopColor="white" stopOpacity={0} />
+            <Stop offset="1" stopColor="white" />
+          </LinearGradient>
+          <Mask id="discoverGlowMask" maskUnits="userSpaceOnUse" x={0} y={0} width={375} height={465}>
+            <Rect width={375} height={32} fill="url(#discoverGlowTop)" />
+            <Rect y={32} width={375} height={433} fill="white" />
+          </Mask>
           <LinearGradient
             id="discoverGlow"
             gradientUnits="userSpaceOnUse"
@@ -72,6 +87,7 @@ function DiscoverBackground() {
           rx={164.5}
           ry={98}
           fill="url(#discoverGlow)"
+          mask="url(#discoverGlowMask)"
         />
       </Svg>
     </View>
@@ -269,11 +285,32 @@ function Pair({ cards }: { cards: Story[] }) {
   );
 }
 export default function Discover() {
-  const { dark, locale, palette, t } = usePreferences();
+  const { dark, language, locale, palette, t } = usePreferences();
   const insets = useSafeAreaInsets();
   const { library } = useLibrary();
   const { cards, refresh } = useCards();
-  const recommended = recommendCards(cards, library.interests, new Set(library.reads.map(({ id }) => id)), 7);
+  const [applied, setApplied] = useState<string[]>([]);
+  const [draft, setDraft] = useState<string[]>([]);
+  const [pickerDraft, setPickerDraft] = useState<string[]>([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const filterByTopics = (selected: readonly string[]) => selected.length
+    ? cards.filter((card) => cardTopicIds(card).some((topic) => selected.includes(topic)))
+    : cards;
+  const counts = new Map(topics.map(({ id }) => [id, filterByTopics([id]).length]));
+  const recommended = recommendCards(
+    filterByTopics(applied), applied.length ? applied : library.interests,
+    new Set(library.reads.map(({ id }) => id)), 7,
+  );
+  const hasPendingTopics = draft.length !== applied.length || draft.some((topic) => !applied.includes(topic));
+  const topicNames = applied.map((id) => {
+    const topic = getTopic(id);
+    return (language === "zh" ? topic?.shortNameZh : topic?.shortName) ?? id;
+  }).join(" · ");
+  function applyTopics(selected: string[]) {
+    setApplied(selected);
+    setDraft(selected);
+    setPickerOpen(false);
+  }
   const today = new Date().toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
@@ -282,7 +319,7 @@ export default function Discover() {
   return (
     <View style={u.screen}>
       <PullRefreshScrollView
-        pullToRefresh={{ refresh, edgeColor: dark ? "#482F64" : "#DFC8FF", indicatorTop: Math.max(insets.top, 12) }}
+        pullToRefresh={{ refresh, edgeColor: discoverEdge(dark), indicatorTop: Math.max(insets.top, 12) }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
@@ -308,7 +345,13 @@ export default function Discover() {
           </Tap>
         </View>
         <HomeSearch />
-        <TopicRail />
+        <TopicRail
+          selected={draft}
+          canApply={hasPendingTopics}
+          onToggle={(id) => setDraft((old) => toggle(old, id))}
+          onBrowse={() => { setPickerDraft(draft); setPickerOpen(true); }}
+          onApply={() => applyTopics(draft)}
+        />
         <Reflection />
         <View style={{ marginTop: 22, marginBottom: 12 }}>
           <View style={[u.row, { gap: 6 }]}>
@@ -322,6 +365,16 @@ export default function Discover() {
             </Txt>
           </View>
         </View>
+        {!!applied.length && (
+          <View style={[u.between, { marginBottom: 12, gap: 10 }]}>
+            <Txt size={12} tone={palette.muted} translate={false} accessibilityLiveRegion="polite" style={{ flex: 1 }}>
+              {t("Recommended topics")} · {topicNames}
+            </Txt>
+            <Tap onPress={() => applyTopics([])} style={{ minHeight: 44, justifyContent: "center" }}>
+              <Txt size={12} tone={palette.accent}>Clear topics</Txt>
+            </Tap>
+          </View>
+        )}
         <Tap
           onPress={() => router.push("/collection")}
           label="View all articles"
@@ -343,6 +396,7 @@ export default function Discover() {
           <Txt size={20} tone="#9B82B9">→</Txt>
         </Tap>
         {recommended[0] && <StoryCard item={recommended[0]} mode="hero" />}
+        {!recommended.length && !!applied.length && <Empty>No cards match these topics yet.</Empty>}
         <View style={{ gap: 22, marginTop: 22 }}>
           <Pair cards={recommended.slice(1, 3)} />
           {recommended[3] && <StoryCard item={recommended[3]} mode="wide" />}
@@ -350,6 +404,16 @@ export default function Discover() {
           {recommended[6] && <StoryCard item={recommended[6]} mode="wide" />}
         </View>
       </PullRefreshScrollView>
+      <TopicPicker
+        open={pickerOpen}
+        selected={pickerDraft}
+        counts={counts}
+        resultCount={filterByTopics(pickerDraft).length}
+        onSelect={(id) => setPickerDraft((old) => toggle(old, id))}
+        onClear={() => setPickerDraft([])}
+        onClose={() => setPickerOpen(false)}
+        onApply={() => applyTopics(pickerDraft)}
+      />
     </View>
   );
 }

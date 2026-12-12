@@ -7,6 +7,8 @@ import Svg, { Path } from "react-native-svg";
 import { courseById } from "../../data/explorations";
 import { useCards } from "../../state/cards";
 import { StoryArtwork } from "../../features/discover/StoryCard";
+import ContextChat from "../../features/notes/ContextChat";
+import { maxStudyContextLength } from "../../features/notes/studyChat";
 import { getArticle } from "../../data/catalog";
 import { useLibrary, toggleBookmark } from "../../state/library";
 import { back, Empty, Page, Tap, Txt, u, theme } from "../../features/discover/ui";
@@ -20,6 +22,7 @@ const sections = [
   { id: "read", title: "Read", label: "Read article" },
   { id: "journal", title: "Journal", label: "Write journal" },
   { id: "explore", title: "Explore", label: "Explore more" },
+  { id: "discuss", title: "Discuss", label: "Discuss this card with AI" },
 ] as const;
 
 export default function Article() {
@@ -101,12 +104,15 @@ export default function Article() {
             textStyle={(index) => ({ serif: index === 0, size: (index === 0 ? 22 : 16) * library.readingScale,
               line: Math.ceil((index === 0 ? 32 : 30) * library.readingScale) })} />
         </View>
-        {(prompt || s?.source) && <View style={{ paddingHorizontal: 24, gap: 12, marginTop: 16 }}>
+        <View style={{ paddingHorizontal: 24, gap: 12, marginTop: 16 }}>
           {prompt && <View style={[u.card, u.pad]}><Txt medium>Reflect</Txt><Txt translate={false}>{prompt}</Txt></View>}
           {s?.source && <Tap label={s.source.label} onPress={() => { void Linking.openURL(s.source!.url).catch(() => {}); }}>
             <Txt translate={false} size={12} tone={theme.accent}>{s.source.label} ↗</Txt>
           </Tap>}
-        </View>}
+          <Tap onPress={() => setSection("discuss")} style={[u.card, u.pad, { backgroundColor: theme.chip }]}>
+            <Txt medium tone={theme.deep}>Discuss this card with AI</Txt>
+          </Tap>
+        </View>
       </ScrollView>
       <ScrollView key={id + ":journal"} showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -118,6 +124,25 @@ export default function Article() {
         style={{ flex: 1, display: section === "explore" ? "flex" : "none" }}
         contentContainerStyle={{ paddingTop: 28, paddingBottom: Math.max(bottom, 24) + 24 }}>
         <ArticleExplore key={id} course={course} next={next} />
+      </ScrollView>
+      <ScrollView key={id + ":discuss"} showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        style={{ flex: 1, display: section === "discuss" ? "flex" : "none" }}
+        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 28, paddingBottom: Math.max(bottom, 24) + 24, gap: 12 }}>
+        <Txt serif size={23}>Discuss this card with AI</Txt>
+        <ContextChat
+          threadKey={`card:${id}`}
+          context={{
+            kind: "card", id,
+            title: (s?.title ?? title).slice(0, 300),
+            body: paragraphs.join("\n\n").slice(0, maxStudyContextLength),
+          }}
+          replies={library.cardChats[id] ?? []}
+          onReply={(messages) => update((old) => ({
+            ...old,
+            cardChats: { ...old.cardChats, [id]: [...(old.cardChats[id] ?? []), ...messages] },
+          }))}
+        />
       </ScrollView>
       {section === "read" && <ReadingTools controller={reader} />}
     </KeyboardAvoidingView></CardReveal>

@@ -2,6 +2,11 @@ import Constants from "expo-constants";
 import { Platform } from "react-native";
 
 export const maxStudyMessageLength = 2000;
+export const maxStudyContextLength = 16_000;
+
+export type StudyContext =
+  | { kind: "card"; id: string; title: string; body: string }
+  | { kind: "journal"; entry: string; sourceId?: string };
 
 export type StudyMessage = {
   role: "user" | "assistant";
@@ -18,7 +23,7 @@ function getApiUrl() {
   return hostname ? `http://${hostname}:8787/api/study-chat` : undefined;
 }
 
-export async function askStudyChat(messages: StudyMessage[]) {
+export async function askStudyChat(messages: StudyMessage[], context?: StudyContext) {
   const url = getApiUrl();
   if (!url) throw new Error("Beyond AI is not configured for this app.");
 
@@ -30,7 +35,7 @@ export async function askStudyChat(messages: StudyMessage[]) {
       response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages }),
+        body: JSON.stringify({ messages, context }),
         signal: controller.signal,
       });
     } catch {

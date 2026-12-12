@@ -21,7 +21,13 @@ export type Discovery = Entry & {
   question: string;
   photo?: Photo;
 };
-export type Message = { role: "reader" | "companion"; text: string };
+export type Message = {
+  role: "reader" | "companion";
+  text: string;
+  at?: number;
+  newTopic?: boolean;
+  inScope?: boolean;
+};
 export type Thought = Entry & {
   text: string;
   source?: string;
@@ -35,6 +41,7 @@ export interface Library {
   annotations: Record<string, ReadingMark[]>;
   draftEntries: Record<string, string>;
   chat: Message[];
+  cardChats: Record<string, Message[]>;
   progress: Record<string, Progress>;
   readingSeconds: number;
   displayName: string;
@@ -59,6 +66,7 @@ const empty: Library = {
   avatarUri: null,
   companion: false,
   chat: [],
+  cardChats: {},
   draftEntries: {},
   readingScale: 1,
   interests: [],
